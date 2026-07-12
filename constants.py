@@ -50,7 +50,7 @@ class GameState(Enum):
     GAME_OVER = 4      # 游戏结束
     LEVEL_CLEAR = 5    # 关卡通关
     ALL_CLEAR = 6      # 全部通关
-
+    OPPONENT_TURN = 7  # 对手回合
 
 class LevelType(Enum):
     """关卡枚举"""
@@ -60,6 +60,11 @@ class LevelType(Enum):
     LEVEL_4_SHU = 4       # 第四关 - 黍
     LEVEL_5_WANG = 5      # 第五关 - 望
 
+class GameMode(Enum):
+    """游戏模式枚举"""
+    AI_MODE = 1     # AI模式
+    LOCAL_MODE = 2  # 本地对战模式
+    NET_MODE = 3    # 网络对战模式
 
 # ============================================================
 # 棋盘与窗口尺寸
@@ -146,8 +151,8 @@ PIECE_RADIUS = CELL_SIZE // 2 - 2   # 棋子半径（18px），比格子略小�
 # ============================================================
 
 EMPTY = 0            # 空位
-BLACK_PLAYER = 1     # 黑子（玩家）
-WHITE_PLAYER = 2     # 白子（AI）
+BLACK_PLAYER = 1     # 黑子（玩家/AI模式 玩家1/pvp模式）
+WHITE_PLAYER = 2     # 白子（AI/AI模式 玩家2/pvp模式）
 SEED = 3             # 种子（黍的耕耘/玩家播种）
 
 # ============================================================

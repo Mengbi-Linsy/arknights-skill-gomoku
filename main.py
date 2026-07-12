@@ -5,6 +5,8 @@
 以及游戏主循环。
 """
 
+#不知道为什么冰冻和种子棋子不是一个绘制逻辑，冰冻也不存在于棋盘的枚举状态里，怀疑是后加的功能导致ai忘记之前代码另起一段
+
 import pygame
 import sys
 import os
@@ -72,6 +74,7 @@ class Board:
             return False
         return True
 
+#⚠该落子函数完全没有判断冰冻，也没有调用后面的位置判断。但是冰冻功能完全正常，该函数疑似冗余
     def place(self, row: int, col: int, player: int) -> bool:
         """
         在指定位置落子。
@@ -295,7 +298,7 @@ class Board:
             print(f"🍂 种子枯萎！{len(withered)} 颗种子消失了：{withered}")
 
         return newly_spread
-
+#⚠此函数完全未调用
     def get_all_seeds(self) -> list:
         """获取棋盘上所有种子坐标。返回 [(r, c), ...]"""
         seeds = []
@@ -529,7 +532,7 @@ class GameRenderer:
 
         参数:
             level: 当前关卡，用于选择背景图
-            pvp_mode: 是否为本地双人对战模式（使用专用背景，不显示Boss立绘）
+            pvp_mode: 是否为双人对战模式（使用专用背景，不显示Boss立绘）
         """
         # ---- 第1层：全屏背景图 ----
         if pvp_mode:
@@ -1574,6 +1577,7 @@ def main():
     game_state = GameState.MAIN_MENU     # 状态机（启动时显示主菜单）
     game_mode = None                      # 'normal', 'blitz', 'pvp'
     current_player = BLACK_PLAYER        # 黑方先行（玩家）
+#不用GameState的GameOver而是创建一个独立的game_over，疑似冗余
     game_over = False
     winner = EMPTY
     current_level = LevelType.LEVEL_1_CHONGYUE  # 当前关卡（默认第一关重岳）
@@ -1605,6 +1609,7 @@ def main():
     blitz_turn_start = 0
     blitz_remaining_ms = BLITZ_TIME_LIMIT
 
+#为什么主函数要自己写初始化状态而不是用该函数直接初始化？
     def init_level(first_level: LevelType = LevelType.LEVEL_1_CHONGYUE):
         """初始化/重置关卡状态（非局部变量需要显式声明）"""
         nonlocal current_level, game_state, current_player, game_over, winner
@@ -1917,6 +1922,7 @@ def main():
                     print("全部通关！重新开始第一关。")
                     print("=" * 50)
                     continue
+                #不用GameState判断，逻辑不统一
                 if game_over:
                     is_lose_sound_played = False  # 重置失败音效标志
                     board.reset()
@@ -2084,7 +2090,7 @@ def main():
                     cell = renderer.get_cell_from_pos(mouse_x, mouse_y)
                     if cell is not None:
                         row, col = cell
-                        if board.place(row, col, BLACK_PLAYER):
+                        if board.place(row, col, current_player):
                             print(f"玩家(黑方) 落子：({row}, {col})")
                             last_move_row, last_move_col = row, col
                             total_turns += 1  # 回合计数+1
@@ -2092,12 +2098,12 @@ def main():
                             renderer.play_sound("place")
 
                             # 检查玩家是否获胜
-                            win_flag, win_cells = board.check_win(row, col, BLACK_PLAYER)
+                            win_flag, win_cells = board.check_win(row, col, current_player)
                             if win_flag:
-                                print("🎉 玩家(黑方)获胜！")
-                                winner = BLACK_PLAYER
+                                print("🎉 游戏结束！")
+                                winner = current_player
                                 if game_mode == 'pvp':
-                                    # PvP模式：黑方获胜 → 游戏结束
+                                    # PvP模式：一方获胜 → 游戏结束
                                     game_over = True
                                     game_state = GameState.GAME_OVER
                                 else:
@@ -2115,9 +2121,12 @@ def main():
                                     is_win_sound_played = True
                             else:
                                 if game_mode == 'pvp':
-                                    # PvP模式：直接切换到白方回合（两人交替鼠标操作）
+                                    # PvP模式：直接切换到另一方回合（两人交替鼠标操作）
                                     game_state = GameState.PLAYER_TURN
-                                    current_player = WHITE_PLAYER
+                                    if current_player == BLACK_PLAYER:
+                                        current_player = WHITE_PLAYER
+                                    else:
+                                        current_player = BLACK_PLAYER
                                 else:
                                     # 切换到 AI 回合
                                     game_state = GameState.AI_TURN
