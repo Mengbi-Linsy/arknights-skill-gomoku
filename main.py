@@ -1552,6 +1552,7 @@ class TCPSocket:
         self.running = True
         self._conn=None
         self.peer_ip=ip
+        self.port=port
         self._recv_buf=""
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -1567,17 +1568,19 @@ class TCPSocket:
         self.sock.bind(("0.0.0.0", PORT))
         self.sock.listen(1)
         print("主机已启动，等待客机连接...")
-        try:
-            self._conn, addr = self.sock.accept()
-            print(f"客机已连接：{addr}")
-            self._recv_loop()
-        except:
-            pass
-
+        while self.running:  # 外层循环：连接断开后回到监听
+            try:
+                self._conn, addr = self.sock.accept()
+                print(f"客机已连接：{addr}")
+                self._recv_loop()  # 本次连接断开后，循环继续等待
+                print("连接断开，等待重新连接...")
+            except Exception as e:
+                print(f"监听异常：{e}")
+                break
     def _client_loop(self):
         """客机模式：主动连接主机"""
         try:
-            self.sock.connect((self.peer_ip, PORT))
+            self.sock.connect((self.peer_ip, self.port))
             self._conn = self.sock
             print("连接主机成功")
             self._recv_loop()
@@ -1743,7 +1746,7 @@ def main():
         nonlocal is_win_sound_played, is_lose_sound_played
         nonlocal net
 
-        current_level=None
+        current_level = LevelType.LEVEL_1_CHONGYUE
         board.reset()
         game_state = GameState.PLAYER_TURN
         current_player = BLACK_PLAYER
@@ -1756,11 +1759,24 @@ def main():
         total_turns = 0
         is_win_sound_played = False
         is_lose_sound_played = False
-
+        bomb_count = 1
+        freeze_count =1
+        punch_count = 1
+        plant_count = 1
+        undo_count  = 0
+        shift_count = 0
         import constants
         port=PORT
-        ip=system_pop_input()
-        if ip:
+        peer_ip=system_pop_input()
+        if peer_ip and peer_ip.strip():
+            peer_ip = peer_ip.strip()
+            if ":" in peer_ip:
+                ip, port = peer_ip.split(":")
+                peer_ip = ip
+                port = int(port)
+            else:
+                ip=peer_ip
+                port=PORT
             constants.IS_HOST=False
             constants.IS_BLACK=False
             constants.IS_MY_TURN=False
@@ -1772,7 +1788,7 @@ def main():
             constants.IS_BLACK=True
             constants.IS_MY_TURN=True
             print("作为主机")
-            net=TCPSocket(ip,port)
+            net=TCPSocket()
 
 
     def system_pop_input(title="输入", prompt="请输入对方IP") -> str | None:
@@ -1826,7 +1842,6 @@ def main():
                             init_net()
 
                         print(f"{'='*50}")
-                        init_level(LevelType.LEVEL_1_CHONGYUE)
             continue
 
         # ================================================
@@ -2017,7 +2032,7 @@ def main():
                         shift_count = 0
                         punch_count = 1
                         plant_count = 0
-                    else:  # LEVEL_5_WANG
+                    elif current_level == LevelType.LEVEL_5_WANG:  # LEVEL_5_WANG
                         bomb_count = 1
                         freeze_count = 1
                         shift_count = 0
@@ -2320,6 +2335,14 @@ def main():
                             # 恢复玩家回合
                             game_state = GameState.PLAYER_TURN
                             active_skill = None
+                            #发送技能信息
+                            if game_mode=="net":
+                                net.send({
+                                    "type":"skill",
+                                    "row": row,
+                                    "col": col,
+                                    "name":"BOMB"
+                                })
 
                         elif active_skill == SkillType.FREEZE:
                             # 执行冰冻
@@ -2334,6 +2357,14 @@ def main():
                             # 恢复玩家回合
                             game_state = GameState.PLAYER_TURN
                             active_skill = None
+                            # 发送技能信息
+                            if game_mode == "net":
+                                net.send({
+                                    "type": "skill",
+                                    "row": row,
+                                    "col": col,
+                                    "name": "FREEZE"
+                                })
 
                         elif active_skill == SkillType.PUNCH:
                             # 破阵：消除选中格所在整列的所有棋子（黑白皆可，种子也可清除）
@@ -2356,6 +2387,14 @@ def main():
                             # 恢复玩家回合
                             game_state = GameState.PLAYER_TURN
                             active_skill = None
+                            # 发送技能信息
+                            if game_mode == "net":
+                                net.send({
+                                    "type": "skill",
+                                    "row": row,
+                                    "col": col,
+                                    "name": "PUNCH"
+                                })
 
                         elif active_skill == SkillType.PLANT:
                             # 耕耘：在空地种下一颗种子(SEED=3)
@@ -2369,6 +2408,14 @@ def main():
                             # 恢复玩家回合
                             game_state = GameState.PLAYER_TURN
                             active_skill = None
+                            # 发送技能信息
+                            if game_mode == "net":
+                                net.send({
+                                    "type": "skill",
+                                    "row": row,
+                                    "col": col,
+                                    "name": "PLANT"
+                                })
 
         #  处理网络消息：一次性取完队列里所有消息
         if net is not None:
@@ -2406,7 +2453,58 @@ def main():
                         if win_sound_key:
                             renderer.play_sound(win_sound_key)
                         is_win_sound_played = True
+                elif msg["type"]=="skill":
+                    print(f"敌人技能！{msg["name"]}")
+                    row,col=msg["row"],msg["col"]
+                    if msg["name"]== "BOMB":
+                        # 执行炸弹
+                        removed = board.bomb(row, col)
+                        print(f"💣 炸弹引爆！({row}, {col}) 及其周围，清除了 {len(removed)} 个棋子")
+                        # 炸弹音效
+                        renderer.play_sound("bomb")
 
+                        # 炸弹后清除最后落子标记（棋盘已被破坏）
+                        last_move_row, last_move_col = None, None
+
+
+
+                    elif msg["name"] == "FREEZE":
+                        # 执行冰冻
+                        if board.freeze_cell(row, col):
+                            print(f"❄ 冰冻成功！位置 ({row}, {col}) 已标记为不可落子")
+                            # 冰冻音效
+                            renderer.play_sound("freeze")
+                        else:
+                            print(f"❄ 冰冻失败！位置 ({row}, {col}) 已有棋子或已被冰冻")
+
+
+
+                    elif msg["name"] == "PUNCH":
+                        # 破阵：消除选中格所在整列的所有棋子（黑白皆可，种子也可清除）
+                        removed = []
+                        for r in range(BOARD_SIZE):
+                            if board.grid[r][col] in (BLACK_PLAYER, WHITE_PLAYER, SEED):
+                                removed.append((r, col, board.grid[r][col]))
+                                board.grid[r][col] = EMPTY
+                                board.seed_timers.pop((r, col), None)
+                        if removed:
+                            removed_set = {(r, c) for r, c, _ in removed}
+                            board.history = [h for h in board.history if (h[0], h[1]) not in removed_set]
+                        print(f"👊 破阵！清除了第 {col} 列 {len(removed)} 个棋子/种子，剩余次数：{punch_count}")
+                        renderer.play_sound("punch")
+
+                        # 清除最后落子标记（棋盘已被破坏）
+                        last_move_row, last_move_col = None, None
+
+
+
+                    elif msg["name"] == "PLANT":
+                        # 耕耘：在空地种下一颗种子(SEED=3)
+                        if board.plant_seed(row, col):
+                            print(f"🌱 耕耘成功！位置 ({row}, {col}) 已种下种子（寿命10回合），剩余次数：{plant_count}")
+                            renderer.play_sound("plant")
+                        else:
+                            print(f"🌱 耕耘失败！位置 ({row}, {col}) 不是空地")
 
 
         # ================================================

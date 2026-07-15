@@ -69,6 +69,7 @@ class LevelType(Enum):
     LEVEL_3_DUSK = 3      # 第三关 - 夕
     LEVEL_4_SHU = 4       # 第四关 - 黍
     LEVEL_5_WANG = 5      # 第五关 - 望
+    LEVEL_0_Doctor = 6
 
 class GameMode(Enum):
     """游戏模式枚举"""
