@@ -11,7 +11,14 @@ import pygame
 import sys
 import os
 import random
+
+import constants
 from constants import *
+import socket
+import threading
+import queue
+import json
+from tkinter import Tk, simpledialog
 
 
 # ============================================================
@@ -1199,7 +1206,7 @@ class GameRenderer:
         绘制主菜单界面：
         - 背景图（或纯色底）
         - 游戏标题（大字）
-        - 三个模式按钮：【普通模式】【快棋模式】【本地双人对战】
+        - 四个模式按钮：【普通模式】【快棋模式】【本地双人对战】【网络双人对战】
         """
         # 尝试加载背景，失败则用深色底
         bg = self.images.get("bg_fight")
@@ -1240,6 +1247,7 @@ class GameRenderer:
             ("⚔ 普通模式", "normal",    "经典关卡闯关，无时间限制"),
             ("⏱ 快棋模式", "blitz",     "5秒落子时限，挑战极限"),
             ("👥 本地双人对战", "pvp",  "纯净1v1，无技能无天灾"),
+            ("👥 网络双人对战", "net", "技能对弈")
         ]
 
         mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -1535,11 +1543,87 @@ class AIPlayer:
 
         return 0
 
+# ============================================================
+# 类4：网络连接
+# ============================================================
+class TCPSocket:
+    def __init__(self,ip="127.0.0.1", port=PORT):
+        self.msg_queue = queue.Queue()
+        self.running = True
+        self._conn=None
+        self.peer_ip=ip
+        self._recv_buf=""
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if constants.IS_HOST:
+            # 主机模式：后台运行_host_loop，不阻塞主线程
+            threading.Thread(target=self._host_loop, daemon=True).start()
+        else:
+            # 客户端模式：后台运行_client_loop
+            threading.Thread(target=self._client_loop, daemon=True).start()
+
+    def _host_loop(self):
+        """主机模式：监听+等待连接"""
+        self.sock.bind(("0.0.0.0", PORT))
+        self.sock.listen(1)
+        print("主机已启动，等待客机连接...")
+        try:
+            self._conn, addr = self.sock.accept()
+            print(f"客机已连接：{addr}")
+            self._recv_loop()
+        except:
+            pass
+
+    def _client_loop(self):
+        """客机模式：主动连接主机"""
+        try:
+            self.sock.connect((self.peer_ip, PORT))
+            self._conn = self.sock
+            print("连接主机成功")
+            self._recv_loop()
+        except Exception as e:
+            print(f"连接失败：{e}")
+
+    def _recv_loop(self):
+        """通用接收循环：处理粘包，按行拆分消息"""
+        while self.running:
+            try:
+                data = self._conn.recv(1024)
+                if not data:
+                    print("对方主动关闭了连接")
+                    break
+                # 追加到缓冲区，按换行符拆分完整消息
+                self._recv_buf += data.decode("utf-8")
+                while "\n" in self._recv_buf:
+                    line, self._recv_buf = self._recv_buf.split("\n", 1)
+                    if line.strip():
+                        msg = json.loads(line)
+                        self.msg_queue.put(msg)
+            except Exception as e:
+                print(f"接收异常，连接断开：{e}")  # 打印具体错误
+                break
+        print("连接已断开")
+
+    def send(self, msg_dict):
+        """主线程调用：发送字典消息，自动加换行分隔"""
+        if not self._conn:
+            return
+        try:
+            data = (json.dumps(msg_dict) + "\n").encode("utf-8")
+            self._conn.sendall(data)
+        except Exception as e:
+            print(f"发送失败：{e}")
+
+    def close(self):
+        self.running = False
+        if self._conn:
+            self._conn.close()
+        self.sock.close()
 
 # ============================================================
 # 游戏主循环
 # ============================================================
-
+from typing import Optional
 def main():
     """
     游戏主入口：
@@ -1581,6 +1665,8 @@ def main():
     game_over = False
     winner = EMPTY
     current_level = LevelType.LEVEL_1_CHONGYUE  # 当前关卡（默认第一关重岳）
+    net: Optional[TCPSocket]=None
+
 
     # 5. 技能系统变量 - 第一关重岳：3次悔棋，3次移位，0炸弹，0冰冻，0破阵，0播种
     bomb_count = 0
@@ -1649,6 +1735,58 @@ def main():
             bomb_count = 1; freeze_count = 1; undo_count = 4
             shift_count = 0; punch_count = 1; plant_count = 1
 
+    def init_net():
+        """初始化/重置网络状态（非局部变量需要显式声明）"""
+        nonlocal  current_level,game_state, current_player, game_over, winner
+        nonlocal bomb_count, freeze_count, undo_count, shift_count, punch_count, plant_count
+        nonlocal active_skill, last_move_row, last_move_col, win_cells, total_turns
+        nonlocal is_win_sound_played, is_lose_sound_played
+        nonlocal net
+
+        current_level=None
+        board.reset()
+        game_state = GameState.PLAYER_TURN
+        current_player = BLACK_PLAYER
+        game_over = False
+        winner = EMPTY
+        active_skill = None
+        last_move_row = None
+        last_move_col = None
+        win_cells = []
+        total_turns = 0
+        is_win_sound_played = False
+        is_lose_sound_played = False
+
+        import constants
+        port=PORT
+        ip=system_pop_input()
+        if ip:
+            constants.IS_HOST=False
+            constants.IS_BLACK=False
+            constants.IS_MY_TURN=False
+            print("作为客机")
+            net=TCPSocket(ip,port)
+
+        else:
+            constants.IS_HOST=True
+            constants.IS_BLACK=True
+            constants.IS_MY_TURN=True
+            print("作为主机")
+            net=TCPSocket(ip,port)
+
+
+    def system_pop_input(title="输入", prompt="请输入对方IP") -> str | None:
+        """
+        :param screen: pygame的画布self.screen
+        :param prompt: 弹窗提示文字
+        :return: 输入的字符串；按ESC返回None
+        """
+
+        root = Tk()
+        root.withdraw()  # 隐藏主窗口，只弹出输入框
+        res = simpledialog.askstring(title, prompt)
+        return res
+
     # 11. 主循环
     clock = pygame.time.Clock()
     running = True
@@ -1676,10 +1814,17 @@ def main():
                         print(f"\n{'='*50}")
                         if mode == 'normal':
                             print("进入【普通模式】- 经典关卡闯关")
+                            init_level(LevelType.LEVEL_1_CHONGYUE)
                         elif mode == 'blitz':
                             print("进入【快棋模式】- 5秒落子时限")
-                        else:
+                            init_level(LevelType.LEVEL_1_CHONGYUE)
+                        elif mode =='pvp':
                             print("进入【本地双人对战】- 纯净1v1")
+                            init_level(LevelType.LEVEL_1_CHONGYUE)
+                        elif mode =='net':
+                            print("进入【网络模式】-网络对战")
+                            init_net()
+
                         print(f"{'='*50}")
                         init_level(LevelType.LEVEL_1_CHONGYUE)
             continue
@@ -1722,7 +1867,7 @@ def main():
                         game_mode = None
                         continue
                     running = False
-                elif event.key == pygame.K_SPACE and game_state == GameState.LEVEL_CLEAR:
+                elif event.key == pygame.K_SPACE and game_state == GameState.LEVEL_CLEAR and current_level :
                     # 关卡通关 → 进入下一关
                     is_win_sound_played = False  # 重置音效标志
                     is_lose_sound_played = False  # 重置失败音效标志
@@ -1818,7 +1963,7 @@ def main():
                         print("进入第五关 · 望！获得权能：耕耘(耕耘×1)")
                         print(f"当前炸弹：{bomb_count}，冰冻：{freeze_count}，悔棋：{undo_count}，破阵：{punch_count}，耕耘：{plant_count}")
                         print("=" * 50)
-                elif event.key == pygame.K_SPACE and game_state == GameState.ALL_CLEAR:
+                elif event.key == pygame.K_SPACE and game_state == GameState.ALL_CLEAR and current_level:
                     # 全部通关 → 重新开始第一关
                     is_win_sound_played = False
                     is_lose_sound_played = False
@@ -1842,7 +1987,7 @@ def main():
                     print("\n" + "=" * 50)
                     print("全部通关！重新开始第一关。")
                     print("=" * 50)
-                elif event.key == pygame.K_SPACE and game_over:
+                elif event.key == pygame.K_SPACE and game_over and current_level:
                     # 空格键重新开始（GAME_OVER 时重置到当前关）
                     is_lose_sound_played = False  # 重置失败音效标志
                     board.reset()
@@ -1898,7 +2043,7 @@ def main():
                 # ---- LEVEL_CLEAR / ALL_CLEAR / GAME_OVER 状态：点击屏幕重新开始 ----
                 if game_state == GameState.LEVEL_CLEAR:
                     continue  # 只能用空格键进入下一关，点击无效
-                if game_state == GameState.ALL_CLEAR:
+                if game_state == GameState.ALL_CLEAR and current_level:
                     is_win_sound_played = False
                     is_lose_sound_played = False
                     current_level = LevelType.LEVEL_1_CHONGYUE
@@ -1923,7 +2068,7 @@ def main():
                     print("=" * 50)
                     continue
                 #不用GameState判断，逻辑不统一
-                if game_over:
+                if game_over and current_level:
                     is_lose_sound_played = False  # 重置失败音效标志
                     board.reset()
                     if current_level == LevelType.LEVEL_1_CHONGYUE:
@@ -1976,7 +2121,7 @@ def main():
 
                 if clicked_skill is not None:
                     # 只在玩家回合才能使用技能
-                    if game_state != GameState.PLAYER_TURN:
+                    if not constants.IS_MY_TURN:
                         continue
 
                     if clicked_skill == SkillType.BOMB:
@@ -2085,24 +2230,35 @@ def main():
                             print("耕耘次数已用完！")
 
                 # ---- 判断是否点击了棋盘 ----
-                elif game_state == GameState.PLAYER_TURN:
+                elif constants.IS_MY_TURN and active_skill is  None:
                     # 正常落子模式
                     cell = renderer.get_cell_from_pos(mouse_x, mouse_y)
                     if cell is not None:
                         row, col = cell
+                        if constants.IS_BLACK and game_mode=='net':
+                            current_player = BLACK_PLAYER
+                        elif not constants.IS_BLACK and game_mode=='net':
+                            current_player = WHITE_PLAYER
+
                         if board.place(row, col, current_player):
-                            print(f"玩家(黑方) 落子：({row}, {col})")
+                            print(f"玩家落子：({row}, {col})")
                             last_move_row, last_move_col = row, col
                             total_turns += 1  # 回合计数+1
                             # 落子音效
                             renderer.play_sound("place")
-
+                            if game_mode=='net':
+                                if net is not None and net._conn is not None:
+                                    net.send({
+                                        "type": "move",
+                                        "row": row,
+                                        "col": col,
+                                    })
                             # 检查玩家是否获胜
                             win_flag, win_cells = board.check_win(row, col, current_player)
                             if win_flag:
                                 print("🎉 游戏结束！")
                                 winner = current_player
-                                if game_mode == 'pvp':
+                                if game_mode == 'pvp' or game_mode == 'net':
                                     # PvP模式：一方获胜 → 游戏结束
                                     game_over = True
                                     game_state = GameState.GAME_OVER
@@ -2112,6 +2268,10 @@ def main():
                                         game_state = GameState.ALL_CLEAR
                                     else:
                                         game_state = GameState.LEVEL_CLEAR
+                                if game_mode =='net':
+                                    net.send({
+                                        "type": "win"
+                                    })
                                 if not is_win_sound_played:
                                     renderer.play_sound("level_clear")
                                     # 播放 Boss 专属获胜语音
@@ -2127,16 +2287,20 @@ def main():
                                         current_player = WHITE_PLAYER
                                     else:
                                         current_player = BLACK_PLAYER
+                                elif game_mode == 'net':
+                                    constants.IS_MY_TURN = False
+                                    current_player=constants.IS_BLACK
                                 else:
                                     # 切换到 AI 回合
                                     game_state = GameState.AI_TURN
                                     current_player = WHITE_PLAYER
+                                    constants.IS_MY_TURN = False
                                 # 快棋模式：重置倒计时
                                 if game_mode == 'blitz':
                                     blitz_turn_start = pygame.time.get_ticks()
                                     blitz_remaining_ms = BLITZ_TIME_LIMIT
 
-                elif game_state == GameState.SKILL_SELECT and active_skill is not None:
+                elif constants.IS_MY_TURN and active_skill is not None:
                     # 技能目标选择模式
                     cell = renderer.get_cell_from_pos(mouse_x, mouse_y)
                     if cell is not None:
@@ -2206,10 +2370,49 @@ def main():
                             game_state = GameState.PLAYER_TURN
                             active_skill = None
 
+        #  处理网络消息：一次性取完队列里所有消息
+        if net is not None:
+            while not net.msg_queue.empty():
+                msg = net.msg_queue.get()  # 从队列取出一条消息
+
+                # 根据消息类型执行对应逻辑
+                if msg["type"] == "move":
+                    # 对方落子：更新本地棋盘
+                    row, col = msg["row"], msg["col"]
+                    if not constants.IS_BLACK and game_mode == 'net':
+                        current_player = BLACK_PLAYER
+                    elif  constants.IS_BLACK and game_mode == 'net':
+                        current_player = WHITE_PLAYER
+                    board.place(row, col,current_player)
+                    # 切换到己方回合
+                    constants.IS_MY_TURN = True
+                elif msg["type"]=="win":
+                    print("🤣 游戏结束！你输了")
+
+                    # PvP模式：一方获胜 → 游戏结束
+                    game_over = True
+                    game_state = GameState.GAME_OVER
+
+                    # 第五关通关 → ALL_CLEAR，其他关 → LEVEL_CLEAR
+                    if current_level == LevelType.LEVEL_5_WANG:
+                        game_state = GameState.ALL_CLEAR
+                    else:
+                        game_state = GameState.LEVEL_CLEAR
+
+                    if not is_win_sound_played:
+                        renderer.play_sound("level_clear")
+                        # 播放 Boss 专属获胜语音
+                        win_sound_key = BOSS_WIN_SOUNDS.get(current_level, "")
+                        if win_sound_key:
+                            renderer.play_sound(win_sound_key)
+                        is_win_sound_played = True
+
+
+
         # ================================================
         # AI 回合（自动落子，不需要等事件）
         # ================================================
-        if not game_over and game_state == GameState.AI_TURN:
+        if not game_over and game_state == GameState.AI_TURN and not (game_mode=='pvp'or game_mode=='net'):
             # ★ 体验优化：先刷新屏幕让玩家看到自己的棋子
             renderer.draw_board(current_level)
             renderer.draw_frozen(board.frozen)
@@ -2234,6 +2437,7 @@ def main():
                 total_turns += 1  # 回合计数+1
                 # AI 落子音效
                 renderer.play_sound("place")
+                constants.IS_MY_TURN = True
 
                 # 检查 AI 是否获胜
                 win_flag, win_cells = board.check_win(ai_row, ai_col, WHITE_PLAYER)
