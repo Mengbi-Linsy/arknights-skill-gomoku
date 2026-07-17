@@ -277,7 +277,7 @@ class Board:
         # 四方向偏移
         dirs = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 
-        # a. 蔓延生长
+        # 蔓延生长
         for sr, sc in seed_cells:
             if random.random() < 0.35:
                 random.shuffle(dirs)
@@ -290,7 +290,11 @@ class Board:
                             newly_spread.append((nr, nc))
                             break  # 每个种子最多蔓延一格
 
-        # b & c. 衰老与枯萎
+
+        return newly_spread
+
+#从spread_seeds函数中独立，从而实现种子蔓延由主机统一状态而枯萎状态各自更新
+    def wither_seeds(self):
         withered = []
         for (sr, sc) in list(self.seed_timers.keys()):
             self.seed_timers[(sr, sc)] -= 1
@@ -304,7 +308,6 @@ class Board:
         if withered:
             print(f"🍂 种子枯萎！{len(withered)} 颗种子消失了：{withered}")
 
-        return newly_spread
 #⚠此函数完全未调用
     def get_all_seeds(self) -> list:
         """获取棋盘上所有种子坐标。返回 [(r, c), ...]"""
@@ -1830,13 +1833,13 @@ def main():
                         print(f"\n{'='*50}")
                         if mode == 'normal':
                             print("进入【普通模式】- 经典关卡闯关")
-                            init_level(LevelType.LEVEL_1_CHONGYUE)
+                            init_level()
                         elif mode == 'blitz':
                             print("进入【快棋模式】- 5秒落子时限")
-                            init_level(LevelType.LEVEL_1_CHONGYUE)
+                            init_level()
                         elif mode =='pvp':
                             print("进入【本地双人对战】- 纯净1v1")
-                            init_level(LevelType.LEVEL_1_CHONGYUE)
+                            init_level()
                         elif mode =='net':
                             print("进入【网络模式】-网络对战")
                             init_net()
@@ -2268,6 +2271,7 @@ def main():
                                         "row": row,
                                         "col": col,
                                     })
+
                             # 检查玩家是否获胜
                             win_flag, win_cells = board.check_win(row, col, current_player)
                             if win_flag:
@@ -2304,6 +2308,9 @@ def main():
                                         current_player = BLACK_PLAYER
                                 elif game_mode == 'net':
                                     constants.IS_MY_TURN = False
+                                    #客机在回合结束时执行枯萎逻辑，主机在回合开始时执行，确保两边枯萎结果统一
+                                    if not constants.IS_HOST:
+                                        board.wither_seeds()
                                     current_player=constants.IS_BLACK
                                 else:
                                     # 切换到 AI 回合
@@ -2332,9 +2339,10 @@ def main():
                             # 炸弹后清除最后落子标记（棋盘已被破坏）
                             last_move_row, last_move_col = None, None
 
-                            # 恢复玩家回合
-                            game_state = GameState.PLAYER_TURN
+                            # 切换回合
+                            constants.IS_MY_TURN = False
                             active_skill = None
+                            game_state = GameState.AI_TURN
                             #发送技能信息
                             if game_mode=="net":
                                 net.send({
@@ -2343,6 +2351,8 @@ def main():
                                     "col": col,
                                     "name":"BOMB"
                                 })
+                                if not constants.IS_HOST:
+                                    board.wither_seeds()
 
                         elif active_skill == SkillType.FREEZE:
                             # 执行冰冻
@@ -2354,9 +2364,10 @@ def main():
                             else:
                                 print(f"❄ 冰冻失败！位置 ({row}, {col}) 已有棋子或已被冰冻")
 
-                            # 恢复玩家回合
-                            game_state = GameState.PLAYER_TURN
+                            # 切换回合
+                            constants.IS_MY_TURN = False
                             active_skill = None
+                            game_state = GameState.AI_TURN
                             # 发送技能信息
                             if game_mode == "net":
                                 net.send({
@@ -2365,6 +2376,8 @@ def main():
                                     "col": col,
                                     "name": "FREEZE"
                                 })
+                                if not constants.IS_HOST:
+                                    board.wither_seeds()
 
                         elif active_skill == SkillType.PUNCH:
                             # 破阵：消除选中格所在整列的所有棋子（黑白皆可，种子也可清除）
@@ -2384,9 +2397,10 @@ def main():
                             # 清除最后落子标记（棋盘已被破坏）
                             last_move_row, last_move_col = None, None
 
-                            # 恢复玩家回合
-                            game_state = GameState.PLAYER_TURN
+                            # 切换回合
+                            constants.IS_MY_TURN = False
                             active_skill = None
+                            game_state = GameState.AI_TURN
                             # 发送技能信息
                             if game_mode == "net":
                                 net.send({
@@ -2395,6 +2409,8 @@ def main():
                                     "col": col,
                                     "name": "PUNCH"
                                 })
+                                if not constants.IS_HOST:
+                                    board.wither_seeds()
 
                         elif active_skill == SkillType.PLANT:
                             # 耕耘：在空地种下一颗种子(SEED=3)
@@ -2405,9 +2421,10 @@ def main():
                             else:
                                 print(f"🌱 耕耘失败！位置 ({row}, {col}) 不是空地")
 
-                            # 恢复玩家回合
-                            game_state = GameState.PLAYER_TURN
+                            # 切换回合
+                            constants.IS_MY_TURN = False
                             active_skill = None
+                            game_state = GameState.AI_TURN
                             # 发送技能信息
                             if game_mode == "net":
                                 net.send({
@@ -2416,6 +2433,8 @@ def main():
                                     "col": col,
                                     "name": "PLANT"
                                 })
+                                if not constants.IS_HOST:
+                                    board.wither_seeds()
 
         #  处理网络消息：一次性取完队列里所有消息
         if net is not None:
@@ -2431,8 +2450,24 @@ def main():
                     elif  constants.IS_BLACK and game_mode == 'net':
                         current_player = WHITE_PLAYER
                     board.place(row, col,current_player)
+                    last_move_row,last_move_col = row, col
                     # 切换到己方回合
                     constants.IS_MY_TURN = True
+                    if constants.IS_HOST:
+                        # 种子蔓延 + 枯萎衰老（AI回合结束时执行）（仅主机执行该段代码，然后将结果发送到客机保证蔓延结果统一）
+                        #蔓延结果发送暂时使用耕种技能的消息发送，游戏内表现完全一致仅控制台输出有歧义
+                        newly_spread = board.spread_seeds()
+                        if newly_spread:
+                            for i in range(len(newly_spread)):
+                                net.send({
+                                    "type": "skill",
+                                    "row":newly_spread[i][0],
+                                    "col":newly_spread[i][1],
+                                    "name":"PLANT"
+                                })
+                        board.wither_seeds()
+                        if newly_spread:
+                            print(f"🌿 种子蔓延！新增 {len(newly_spread)} 颗种子：{newly_spread}")
                 elif msg["type"]=="win":
                     print("🤣 游戏结束！你输了")
 
@@ -2465,6 +2500,23 @@ def main():
 
                         # 炸弹后清除最后落子标记（棋盘已被破坏）
                         last_move_row, last_move_col = None, None
+                        # 切换回合
+                        constants.IS_MY_TURN = True
+                        active_skill = None
+                        if constants.IS_HOST:
+                            # 种子蔓延 + 枯萎衰老（AI回合结束时执行）（仅主机执行该段代码，然后将结果发送到客机保证蔓延结果统一）
+                            newly_spread = board.spread_seeds()
+                            if newly_spread:
+                                for i in range(len(newly_spread)):
+                                    net.send({
+                                        "type": "skill",
+                                        "row": newly_spread[i][0],
+                                        "col": newly_spread[i][1],
+                                        "name": "PLANT"
+                                    })
+                            board.wither_seeds()
+                            if newly_spread:
+                                print(f"🌿 种子蔓延！新增 {len(newly_spread)} 颗种子：{newly_spread}")
 
 
 
@@ -2476,7 +2528,23 @@ def main():
                             renderer.play_sound("freeze")
                         else:
                             print(f"❄ 冰冻失败！位置 ({row}, {col}) 已有棋子或已被冰冻")
-
+                         # 切换回合
+                        constants.IS_MY_TURN = True
+                        active_skill = None
+                        if constants.IS_HOST:
+                            # 种子蔓延 + 枯萎衰老（AI回合结束时执行）（仅主机执行该段代码，然后将结果发送到客机保证蔓延结果统一）
+                            newly_spread = board.spread_seeds()
+                            if newly_spread:
+                                for i in range(len(newly_spread)):
+                                    net.send({
+                                        "type": "skill",
+                                        "row": newly_spread[i][0],
+                                        "col": newly_spread[i][1],
+                                        "name": "PLANT"
+                                    })
+                            board.wither_seeds()
+                            if newly_spread:
+                                print(f"🌿 种子蔓延！新增 {len(newly_spread)} 颗种子：{newly_spread}")
 
 
                     elif msg["name"] == "PUNCH":
@@ -2495,7 +2563,23 @@ def main():
 
                         # 清除最后落子标记（棋盘已被破坏）
                         last_move_row, last_move_col = None, None
-
+                        # 切换回合
+                        constants.IS_MY_TURN = True
+                        active_skill = None
+                        if constants.IS_HOST:
+                            # 种子蔓延 + 枯萎衰老（AI回合结束时执行）（仅主机执行该段代码，然后将结果发送到客机保证蔓延结果统一）
+                            newly_spread = board.spread_seeds()
+                            if newly_spread:
+                                for i in range(len(newly_spread)):
+                                    net.send({
+                                        "type": "skill",
+                                        "row": newly_spread[i][0],
+                                        "col": newly_spread[i][1],
+                                        "name": "PLANT"
+                                    })
+                            board.wither_seeds()
+                            if newly_spread:
+                                print(f"🌿 种子蔓延！新增 {len(newly_spread)} 颗种子：{newly_spread}")
 
 
                     elif msg["name"] == "PLANT":
@@ -2505,6 +2589,23 @@ def main():
                             renderer.play_sound("plant")
                         else:
                             print(f"🌱 耕耘失败！位置 ({row}, {col}) 不是空地")
+                        # 切换回合
+                        constants.IS_MY_TURN = True
+                        active_skill = None
+                        if constants.IS_HOST:
+                            # 种子蔓延 + 枯萎衰老（AI回合结束时执行）（仅主机执行该段代码，然后将结果发送到客机保证蔓延结果统一）
+                            newly_spread = board.spread_seeds()
+                            if newly_spread:
+                                for i in range(len(newly_spread)):
+                                    net.send({
+                                        "type": "skill",
+                                        "row": newly_spread[i][0],
+                                        "col": newly_spread[i][1],
+                                        "name": "PLANT"
+                                    })
+                            board.wither_seeds()
+                            if newly_spread:
+                                print(f"🌿 种子蔓延！新增 {len(newly_spread)} 颗种子：{newly_spread}")
 
 
         # ================================================
@@ -2725,7 +2826,7 @@ def main():
                                 pygame.time.delay(800)
 
                     # ---- 第四关环境系统：黍的【耕耘】播种 + 种子蔓延 + 枯萎 ----
-                    if current_level == LevelType.LEVEL_4_SHU:
+                    if current_level == LevelType.LEVEL_4_SHU :
                         # 每4回合播撒一颗种子
                         if total_turns % 4 == 0:
                             empty_cells = board.get_empty_cells()
@@ -2765,11 +2866,6 @@ def main():
 
                                     pygame.display.flip()
                                     pygame.time.delay(800)
-
-                        # 种子蔓延 + 枯萎衰老（AI回合结束时执行）
-                        newly_spread = board.spread_seeds()
-                        if newly_spread:
-                            print(f"🌿 种子蔓延！新增 {len(newly_spread)} 颗种子：{newly_spread}")
 
                     # ---- 第五关：玩家耕耘的种子也会蔓延 + 枯萎（AI回合结束时） ----
                     if current_level == LevelType.LEVEL_5_WANG:
@@ -2843,6 +2939,15 @@ def main():
                     # 切换回玩家回合
                     game_state = GameState.PLAYER_TURN
                     current_player = BLACK_PLAYER
+                    # 种子蔓延 + 枯萎衰老（AI回合结束时执行
+                    newly_spread = board.spread_seeds()
+                    board.wither_seeds()
+                    if newly_spread:
+                        print(f"🌿 种子蔓延！新增 {len(newly_spread)} 颗种子：{newly_spread}")
+
+
+
+
 
         # ================================================
         # 绘制
@@ -2945,3 +3050,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+#python -m PyInstaller -F --add-data "assets;assets" main.py 打包指令（含控制台）
