@@ -81,7 +81,6 @@ class Board:
             return False
         return True
 
-#⚠该落子函数完全没有判断冰冻，也没有调用后面的位置判断。但是冰冻功能完全正常，该函数疑似冗余
     def place(self, row: int, col: int, player: int) -> bool:
         """
         在指定位置落子。
@@ -1316,7 +1315,7 @@ class GameRenderer:
         """
         panel_x = MARGIN * 2 + BOARD_PX
         bar_x = panel_x + 10
-        bar_y = 10
+        bar_y = 400
         bar_w = TIMER_BAR_WIDTH
         bar_h = TIMER_BAR_HEIGHT
 
@@ -2009,6 +2008,10 @@ def main():
                     # 空格键重新开始（GAME_OVER 时重置到当前关）
                     is_lose_sound_played = False  # 重置失败音效标志
                     board.reset()
+                    # 快棋模式：重置倒计时
+                    if game_mode == 'blitz':
+                        blitz_turn_start = pygame.time.get_ticks()
+                        blitz_remaining_ms = BLITZ_TIME_LIMIT
                     if current_level == LevelType.LEVEL_1_CHONGYUE:
                         bomb_count = 0
                         freeze_count = 0
@@ -2287,6 +2290,10 @@ def main():
                                         game_state = GameState.ALL_CLEAR
                                     else:
                                         game_state = GameState.LEVEL_CLEAR
+                                        # 快棋模式：重置倒计时
+                                        if game_mode == 'blitz':
+                                            blitz_turn_start = pygame.time.get_ticks()
+                                            blitz_remaining_ms = BLITZ_TIME_LIMIT
                                 if game_mode =='net':
                                     net.send({
                                         "type": "win"
@@ -2317,10 +2324,6 @@ def main():
                                     game_state = GameState.AI_TURN
                                     current_player = WHITE_PLAYER
                                     constants.IS_MY_TURN = False
-                                # 快棋模式：重置倒计时
-                                if game_mode == 'blitz':
-                                    blitz_turn_start = pygame.time.get_ticks()
-                                    blitz_remaining_ms = BLITZ_TIME_LIMIT
 
                 elif constants.IS_MY_TURN and active_skill is not None:
                     # 技能目标选择模式
@@ -2637,6 +2640,10 @@ def main():
                 # AI 落子音效
                 renderer.play_sound("place")
                 constants.IS_MY_TURN = True
+                # 快棋模式：重置倒计时
+                if game_mode == 'blitz':
+                    blitz_turn_start = pygame.time.get_ticks()
+                    blitz_remaining_ms = BLITZ_TIME_LIMIT
 
                 # 检查 AI 是否获胜
                 win_flag, win_cells = board.check_win(ai_row, ai_col, WHITE_PLAYER)
@@ -2955,6 +2962,10 @@ def main():
         renderer.draw_board(current_level)           # 棋盘网格 + 背景图 + 面板背景
         renderer.draw_frozen(board.frozen)          # 冰冻标记（半透明蓝块）
         renderer.draw_all_pieces(board.grid)        # 所有棋子
+        if game_mode=="blitz" and not game_over and game_state==GameState.PLAYER_TURN:
+            renderer.draw_timer(blitz_remaining_ms)
+        elif game_mode=="blitz" and not game_over and game_state==GameState.AI_TURN:
+            renderer.draw_timer(4999)
 
         # 关卡通关/游戏结束：绘制获胜连线高亮
         if (game_state in (GameState.LEVEL_CLEAR, GameState.ALL_CLEAR) or game_over) and win_cells:
