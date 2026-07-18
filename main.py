@@ -1888,6 +1888,10 @@ def main():
                     # 关卡通关 → 进入下一关
                     is_win_sound_played = False  # 重置音效标志
                     is_lose_sound_played = False  # 重置失败音效标志
+                    # 快棋模式：重置倒计时
+                    if game_mode == 'blitz':
+                        blitz_turn_start = pygame.time.get_ticks()
+                        blitz_remaining_ms = BLITZ_TIME_LIMIT
                     if current_level == LevelType.LEVEL_1_CHONGYUE:
                         # 进入第二关：移位不继承，解锁破阵
                         current_level = LevelType.LEVEL_2_NIAN
@@ -2290,10 +2294,7 @@ def main():
                                         game_state = GameState.ALL_CLEAR
                                     else:
                                         game_state = GameState.LEVEL_CLEAR
-                                        # 快棋模式：重置倒计时
-                                        if game_mode == 'blitz':
-                                            blitz_turn_start = pygame.time.get_ticks()
-                                            blitz_remaining_ms = BLITZ_TIME_LIMIT
+
                                 if game_mode =='net':
                                     net.send({
                                         "type": "win"
