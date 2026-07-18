@@ -2091,6 +2091,9 @@ def main():
                     print("\n" + "=" * 50)
                     print("全部通关！重新开始第一关。")
                     print("=" * 50)
+                    if game_mode == 'blitz':
+                        blitz_turn_start = pygame.time.get_ticks()
+                        blitz_remaining_ms = BLITZ_TIME_LIMIT
                     continue
                 #不用GameState判断，逻辑不统一
                 if game_over and current_level:
@@ -2139,6 +2142,9 @@ def main():
                     print("\n" + "=" * 50)
                     print("新一局开始！你是黑方，AI 是白方。")
                     print("=" * 50)
+                    if game_mode == 'blitz':
+                        blitz_turn_start = pygame.time.get_ticks()
+                        blitz_remaining_ms = BLITZ_TIME_LIMIT
                     continue
 
                 # ---- 判断是否点击了技能按钮 ----
@@ -2191,6 +2197,9 @@ def main():
                                 current_player = BLACK_PLAYER
                                 active_skill = None
                                 print(f"   悔棋剩余次数：{undo_count}")
+                                if game_mode == 'blitz':
+                                    blitz_turn_start = pygame.time.get_ticks()
+                                    blitz_remaining_ms = BLITZ_TIME_LIMIT
 
                                 # 音效
                                 renderer.play_sound("undo")
@@ -2351,6 +2360,9 @@ def main():
                             constants.IS_MY_TURN = False
                             active_skill = None
                             game_state = GameState.AI_TURN
+                            if game_mode == 'blitz':
+                                blitz_turn_start = pygame.time.get_ticks()
+                                blitz_remaining_ms = BLITZ_TIME_LIMIT
                             #发送技能信息
                             if game_mode=="net":
                                 net.send({
@@ -2376,6 +2388,9 @@ def main():
                             constants.IS_MY_TURN = False
                             active_skill = None
                             game_state = GameState.AI_TURN
+                            if game_mode == 'blitz':
+                                blitz_turn_start = pygame.time.get_ticks()
+                                blitz_remaining_ms = BLITZ_TIME_LIMIT
                             # 发送技能信息
                             if game_mode == "net":
                                 net.send({
@@ -2409,6 +2424,9 @@ def main():
                             constants.IS_MY_TURN = False
                             active_skill = None
                             game_state = GameState.AI_TURN
+                            if game_mode == 'blitz':
+                                blitz_turn_start = pygame.time.get_ticks()
+                                blitz_remaining_ms = BLITZ_TIME_LIMIT
                             # 发送技能信息
                             if game_mode == "net":
                                 net.send({
@@ -2433,6 +2451,9 @@ def main():
                             constants.IS_MY_TURN = False
                             active_skill = None
                             game_state = GameState.AI_TURN
+                            if game_mode == 'blitz':
+                                blitz_turn_start = pygame.time.get_ticks()
+                                blitz_remaining_ms = BLITZ_TIME_LIMIT
                             # 发送技能信息
                             if game_mode == "net":
                                 net.send({
