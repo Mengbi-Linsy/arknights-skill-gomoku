@@ -2325,6 +2325,10 @@ def main():
                                     game_state = GameState.AI_TURN
                                     current_player = WHITE_PLAYER
                                     constants.IS_MY_TURN = False
+                                # 快棋模式：重置倒计时
+                                if game_mode == 'blitz':
+                                    blitz_turn_start = pygame.time.get_ticks()
+                                    blitz_remaining_ms = BLITZ_TIME_LIMIT
 
                 elif constants.IS_MY_TURN and active_skill is not None:
                     # 技能目标选择模式
