@@ -7,10 +7,6 @@
 from enum import Enum
 import os
 import sys
-import socket
-import threading
-import queue
-import json
 
 # ============================================================
 # 终极单文件打包绝对路径寻址函数
@@ -91,6 +87,23 @@ BOARD_PX = BOARD_SIZE * CELL_SIZE  # 棋盘总像素宽度 (15 × 40 = 600)
 PANEL_WIDTH = 200        # 右侧面板宽度
 WIDTH = BOARD_PX + MARGIN * 2 + PANEL_WIDTH  # 窗口总宽度：600 + 60 + 200 = 860
 HEIGHT = BOARD_PX + MARGIN * 2                # 窗口总高度：600 + 60 = 660
+
+# UI 字体：按系统可用字体依次回退，优先使用清晰的中文无衬线字体。
+UI_FONT_FAMILY = "Microsoft YaHei UI,Microsoft YaHei,SimHei,Arial"
+UI_FONT_SIZE_SMALL = 15
+UI_FONT_SIZE_BODY = 18
+UI_FONT_SIZE_TITLE = 24
+UI_FONT_SIZE_DISPLAY = 32
+UI_TEXT_LINE_GAP = 6
+
+# 默认播放增益（0.0 到 1.0）；独立配置以便统一调整。
+MUSIC_VOLUME = 0.10
+SOUND_EFFECT_VOLUME = 0.20
+BOSS_VOICE_VOLUME = 0.13
+MAX_MUSIC_VOLUME = 0.35
+MAX_SOUND_EFFECT_VOLUME = 0.35
+VOLUME_STEP = 0.05
+BOARD_SKINS = ("原画", "木色", "墨色")
 
 # ============================================================
 # 颜色常量 (RGB)

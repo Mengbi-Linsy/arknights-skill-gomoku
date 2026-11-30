@@ -1,0 +1,35 @@
+{
+  "name": "墨色",
+  "caption": "冷墨留白",
+  "order": 40,
+  "motif": "ink",
+  "colors": {
+    "background": "#151e23",
+    "panel": "#202c32",
+    "raised": "#2e3e46",
+    "hover": "#3d515b",
+    "line": "#5b7179",
+    "accent": "#dce4d3",
+    "text": "#f3f4ea",
+    "muted": "#b7c9cd",
+    "on_accent": "#253338",
+    "board": "#adb8b5",
+    "grid": "#495c5e",
+    "danger": "#ffa292",
+    "ice": "#b5e7ff",
+    "growth": "#d7eac3",
+    "black_light": "#556573",
+    "black_dark": "#1b232b",
+    "white_light": "#f1f5f0",
+    "white_dark": "#9caaa8"
+  },
+  "fonts": {
+    "display": "SimSun,Microsoft YaHei UI",
+    "body": "Microsoft YaHei UI,Microsoft YaHei",
+    "number": "Consolas"
+  },
+  "art": {
+    "menu": "menu_hero.jpg",
+    "match": "match_scene.jpg"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "新皮肤",
+  "caption": "界园",
+  "event_ui": true,
+  "order": 10,
+  "motif": "lattice",
+  "colors": {
+    "background": "#18201e",
+    "ink": "#18201e",
+    "panel": "#283633",
+    "raised": "#283633",
+    "hover": "#354d47",
+    "line": "#657f71",
+    "trim": "#a39b77",
+    "accent": "#8bbbac",
+    "text": "#ede9d9",
+    "muted": "#b7bbad",
+    "on_accent": "#18201e",
+    "board": "#becdc3",
+    "grid": "#425449",
+    "danger": "#e7ab94",
+    "ice": "#b6edf1",
+    "growth": "#d8ec9c",
+    "black_light": "#506568",
+    "black_dark": "#182826",
+    "white_light": "#fffbe8",
+    "white_dark": "#a7a78f"
+  },
+  "fonts": {
+    "event_title": "KaiTi,Microsoft YaHei UI",
+    "display": "Microsoft YaHei UI,Microsoft YaHei",
+    "body": "DengXian,Microsoft YaHei UI",
+    "number": "Bahnschrift,Consolas"
+  },
+  "art": {
+    "menu": "menu_hero.jpg",
+    "match": "match_scene.jpg",
+    "zone_backdrop": "ui/zone_backdrop.png",
+    "paper_button": "ui/paper_button.png",
+    "selection_light": "ui/selection_light.png",
+    "grain": "ui/grain.png",
+    "tip_background": "ui/tip_background.png",
+    "night_paper": "ui/night_paper.png",
+    "corner_fan": "ui/corner_fan.png",
+    "portrait_ring": "ui/portrait_ring.png",
+    "mist_cloud": "ui/mist_cloud.png",
+    "close": "ui/close.png",
+    "confirm": "ui/confirm.png",
+    "frame_normal": "ui/frame_normal.png",
+    "frame_selected": "ui/frame_selected.png"
+  }
+}

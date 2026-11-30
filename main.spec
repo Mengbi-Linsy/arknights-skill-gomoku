@@ -1,5 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
+from pathlib import Path
+from runpy import run_path
 
+game_title = run_path(str(Path(SPECPATH) / "branding.py"))["GAME_TITLE"]
 
 a = Analysis(
     ['main.py'],
@@ -22,7 +25,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='main',
+    name=game_title,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

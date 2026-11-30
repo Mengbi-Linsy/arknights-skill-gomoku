@@ -1,0 +1,388 @@
+[
+  {
+    "id": "ASSET-01",
+    "path": "E:\\UI素材\\界园\\bg_zone_3.png",
+    "asset_role": "zone_backdrop",
+    "reference": "REF-01",
+    "kind": "background",
+    "dimensions": [
+      1280,
+      788
+    ],
+    "transparent": false,
+    "dominant_colors": [
+      "#F6F6F6",
+      "#66664E",
+      "#66725A"
+    ],
+    "allowed_screens": [
+      "menu"
+    ],
+    "intended_usage": "zone_backdrop",
+    "crop_rules": "Cover the right scenic panel and align to its center; shade using a charcoal overlay.",
+    "required_states": [],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "47beafd9b95f6b8f427c1ed04a1f84de5a07aabc9ac5f7df944aa250100454e0",
+    "package_path": "assets/skins/jade_lattice/ui/zone_backdrop.png"
+  },
+  {
+    "id": "ASSET-02",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_button.png",
+    "asset_role": "paper_button",
+    "reference": "REF-05",
+    "kind": "control",
+    "dimensions": [
+      215,
+      47
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#8A8A8A",
+      "#969696",
+      "#A2A2A2",
+      "#7E7E7E"
+    ],
+    "allowed_screens": [
+      "menu",
+      "settings",
+      "match",
+      "pause",
+      "network"
+    ],
+    "intended_usage": "paper_button",
+    "crop_rules": "Contain proportionally, apply a muted jade tint, preserve texture and source alpha.",
+    "required_states": [
+      "normal"
+    ],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "e55ab86b0ce6edb661b6943c2f951aa63aa1fe041644fbd6fbba6c312227d1d6",
+    "package_path": "assets/skins/jade_lattice/ui/paper_button.png"
+  },
+  {
+    "id": "ASSET-03",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\tab_selecting_light.png",
+    "asset_role": "selection_light",
+    "reference": "REF-05",
+    "kind": "control",
+    "dimensions": [
+      259,
+      74
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#428A72",
+      "#4E9672",
+      "#427E72"
+    ],
+    "allowed_screens": [
+      "menu",
+      "settings",
+      "match",
+      "pause",
+      "network"
+    ],
+    "intended_usage": "selection_light",
+    "crop_rules": "Fit proportionally, bottom aligned and clipped to control",
+    "required_states": [
+      "hover",
+      "selected",
+      "pressed"
+    ],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "c3fba23c898709c489467b26d5bc45866dc425299ac543ca6d990ac61615bd8a",
+    "package_path": "assets/skins/jade_lattice/ui/selection_light.png"
+  },
+  {
+    "id": "ASSET-04",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\btn_close.png",
+    "asset_role": "close",
+    "reference": "REF-09",
+    "kind": "icon",
+    "dimensions": [
+      44,
+      48
+    ],
+    "transparent": true,
+    "dominant_colors": [],
+    "allowed_screens": [
+      "settings",
+      "network"
+    ],
+    "intended_usage": "close",
+    "crop_rules": "Contain with transparent edges",
+    "required_states": [
+      "normal"
+    ],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "31bd1f7304c95775128c1678d30f2f61900198d18f1647fb6edba6b4c3f6b3ed",
+    "package_path": "assets/skins/jade_lattice/ui/close.png"
+  },
+  {
+    "id": "ASSET-05",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_confirm.png",
+    "asset_role": "confirm",
+    "reference": "REF-09",
+    "kind": "icon",
+    "dimensions": [
+      33,
+      33
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#A2A2A2"
+    ],
+    "allowed_screens": [
+      "settings",
+      "pause",
+      "network"
+    ],
+    "intended_usage": "confirm",
+    "crop_rules": "Contain with transparent edges",
+    "required_states": [
+      "selected",
+      "primary"
+    ],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "77007fa50647f05a91f32212bddf593deb14f8501386edab0782562d0e3a8d05",
+    "package_path": "assets/skins/jade_lattice/ui/confirm.png"
+  },
+  {
+    "id": "ASSET-06",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_title_bkg.png",
+    "asset_role": "mist_cloud",
+    "reference": "REF-07",
+    "kind": "decoration",
+    "dimensions": [
+      516,
+      240
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#F6F6F6",
+      "#EAF6F6",
+      "#DEF6F6"
+    ],
+    "allowed_screens": [
+      "settings",
+      "result"
+    ],
+    "intended_usage": "mist_cloud",
+    "crop_rules": "Contain, preserve alpha",
+    "required_states": [],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "b961878632da13cf0014881bfc8c1b9c050cd7cd47c059e27792a12055c9b18f",
+    "package_path": "assets/skins/jade_lattice/ui/mist_cloud.png"
+  },
+  {
+    "id": "ASSET-07",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_bkg.png",
+    "asset_role": "paper_gradient",
+    "reference": "REF-07",
+    "kind": "background",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#EAF6DE",
+      "#DEF6DE",
+      "#7EEAC6"
+    ],
+    "allowed_screens": [],
+    "intended_usage": "Archived first round reference; not loaded by current theme.",
+    "crop_rules": "Cover within panel, no aspect distortion",
+    "required_states": [],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "080783ea4e3c7b7dec2e8cc71ec41cb53c8fec8ac7e763f9080bd00fbee2ebc0",
+    "package_path": "assets/skins/jade_lattice/ui/paper_gradient.png"
+  },
+  {
+    "id": "ASSET-08",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\bg_grain.png",
+    "asset_role": "grain",
+    "reference": "REF-07",
+    "kind": "texture",
+    "dimensions": [
+      127,
+      127
+    ],
+    "transparent": true,
+    "dominant_colors": [],
+    "allowed_screens": [
+      "match"
+    ],
+    "intended_usage": "grain",
+    "crop_rules": "Tile at native resolution",
+    "required_states": [],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "6e6372454fa03466779d06fd010dbd21c45af9b8749fb3d400c4099663b36126",
+    "package_path": "assets/skins/jade_lattice/ui/grain.png"
+  },
+  {
+    "id": "ASSET-09",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\deatail_unselected_frame.png",
+    "asset_role": "frame_normal",
+    "reference": "REF-06",
+    "kind": "control",
+    "dimensions": [
+      157,
+      157
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#5A5A5A",
+      "#666666",
+      "#AEAEAE",
+      "#969696"
+    ],
+    "allowed_screens": [
+      "settings"
+    ],
+    "intended_usage": "frame_normal",
+    "crop_rules": "Contain square",
+    "required_states": [
+      "normal"
+    ],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "d8a7f6ce60acc89a3d3ff2805ae19de9ee5b269e992684c40c4d9bbb2b254a1b",
+    "package_path": "assets/skins/jade_lattice/ui/frame_normal.png"
+  },
+  {
+    "id": "ASSET-10",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\detail_selecting_frame.png",
+    "asset_role": "frame_selected",
+    "reference": "REF-06",
+    "kind": "control",
+    "dimensions": [
+      158,
+      158
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#363636",
+      "#2A3636",
+      "#364242",
+      "#36AEAE"
+    ],
+    "allowed_screens": [
+      "settings"
+    ],
+    "intended_usage": "frame_selected",
+    "crop_rules": "Contain square",
+    "required_states": [
+      "selected"
+    ],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "18f6b6a2660dfd176a1e62c83ea0c8556b3765ed0c1fdf35ea0fd23ba288d6da",
+    "package_path": "assets/skins/jade_lattice/ui/frame_selected.png"
+  },
+  {
+    "id": "ASSET-11",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_tip_bkg.png",
+    "asset_role": "tip_background",
+    "reference": "REF-07",
+    "kind": "decoration",
+    "dimensions": [
+      400,
+      68
+    ],
+    "transparent": true,
+    "dominant_colors": [],
+    "allowed_screens": [
+      "match"
+    ],
+    "intended_usage": "tip_background",
+    "crop_rules": "Contain",
+    "required_states": [],
+    "license_or_source": "User-supplied Arknights asset library, approved for local play",
+    "sha256": "cbb5c4bbcc6d18ba9a34e4d03c514ca6c93a6a43b7715d9029fcfd4c788beff4",
+    "package_path": "assets/skins/jade_lattice/ui/tip_background.png"
+  },
+  {
+    "id": "ASSET-12",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_seed_bg.png",
+    "asset_role": "night_paper",
+    "reference": "REF-13",
+    "kind": "background",
+    "dimensions": [
+      960,
+      504
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#060606",
+      "#4E4E4E",
+      "#121212",
+      "#5A5A5A"
+    ],
+    "allowed_screens": [
+      "menu",
+      "match",
+      "settings",
+      "pause",
+      "result",
+      "network"
+    ],
+    "intended_usage": "night_paper",
+    "crop_rules": "Scale inside clipped frames; retain the ink mountains and roof texture.",
+    "required_states": [],
+    "license_or_source": "User-supplied asset library for local play",
+    "sha256": "625f805be694edc1d8a0de32e4443fd9529eb583080eb0893240e7bd569bfc45",
+    "package_path": "assets/skins/jade_lattice/ui/night_paper.png"
+  },
+  {
+    "id": "ASSET-13",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_bg_dec_book.png",
+    "asset_role": "corner_fan",
+    "reference": "REF-13",
+    "kind": "decoration",
+    "dimensions": [
+      108,
+      108
+    ],
+    "transparent": true,
+    "dominant_colors": [],
+    "allowed_screens": [
+      "menu",
+      "match",
+      "settings",
+      "pause",
+      "result",
+      "network"
+    ],
+    "intended_usage": "corner_fan",
+    "crop_rules": "Contain at the corners, mirror the lower texture and reduce alpha.",
+    "required_states": [],
+    "license_or_source": "User-supplied asset library for local play",
+    "sha256": "1f62a3b35f9c26d54060f3fdd21479822ebdec09721ad1af00bcaa2aabd8a10b",
+    "package_path": "assets/skins/jade_lattice/ui/corner_fan.png"
+  },
+  {
+    "id": "ASSET-14",
+    "path": "E:\\UI素材\\界园\\rglktp_rogue_5add\\img_bg_circle_back.png",
+    "asset_role": "portrait_ring",
+    "reference": "REF-13",
+    "kind": "decoration",
+    "dimensions": [
+      574,
+      563
+    ],
+    "transparent": true,
+    "dominant_colors": [
+      "#BAAEAE",
+      "#BABABA",
+      "#AEAEAE"
+    ],
+    "allowed_screens": [
+      "match",
+      "result"
+    ],
+    "intended_usage": "portrait_ring",
+    "crop_rules": "Preserve the circle; underlay the character at low opacity.",
+    "required_states": [],
+    "license_or_source": "User-supplied asset library for local play",
+    "sha256": "23c41115ecc207b1efdf3835b3863b058befeef21950b178294a2a9c1f1e7511",
+    "package_path": "assets/skins/jade_lattice/ui/portrait_ring.png"
+  }
+]

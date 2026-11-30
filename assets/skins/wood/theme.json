@@ -1,0 +1,35 @@
+{
+  "name": "木色",
+  "caption": "暖木暖光",
+  "order": 30,
+  "motif": "grain",
+  "colors": {
+    "background": "#231a17",
+    "panel": "#31231d",
+    "raised": "#463329",
+    "hover": "#634632",
+    "line": "#88634a",
+    "accent": "#f2ca8b",
+    "text": "#fff3dc",
+    "muted": "#d9bba0",
+    "on_accent": "#362419",
+    "board": "#e2ba84",
+    "grid": "#69482e",
+    "danger": "#ff9c80",
+    "ice": "#bce0e6",
+    "growth": "#dce0a2",
+    "black_light": "#6e5141",
+    "black_dark": "#271b16",
+    "white_light": "#fff1ce",
+    "white_dark": "#aa906e"
+  },
+  "fonts": {
+    "display": "KaiTi,Microsoft YaHei UI",
+    "body": "Microsoft YaHei UI,Microsoft YaHei",
+    "number": "Bahnschrift,Consolas"
+  },
+  "art": {
+    "menu": "menu_hero.jpg",
+    "match": "match_scene.jpg"
+  }
+}
