@@ -8,7 +8,7 @@
 双击项目根目录下的 岁影弈.exe 即可直接启动，无需配置 Python 环境。
 
 方式二：源码运行
-powershell
+powershell    .\.venv\Scripts\python.exe main.py
 # 建议 Python 3.12+
 pip install pygame
 python main.py
