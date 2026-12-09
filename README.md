@@ -36,8 +36,8 @@
 ### 从源码运行
 
 ```powershell
-git clone https://github.com/Mengbi-Linsy/岁影弈.git
-cd 岁影弈
+git clone https://github.com/Mengbi-Linsy/suiyingyi.git
+cd suiyingyi
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
