@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.pyc
+build/
+dist/
+*.exe
+.venv/
+.idea/
+artifacts/
+新建文件夹/
+ui_settings.json
