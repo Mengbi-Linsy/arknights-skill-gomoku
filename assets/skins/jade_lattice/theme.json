@@ -2,6 +2,125 @@
   "name": "新皮肤",
   "caption": "界园",
   "event_ui": true,
+  "menu_music": "jieyuan_main.mp3",
+  "characters": {
+    "LEVEL_1_CHONGYUE": {
+      "name": "重岳",
+      "portrait": "chongyue.png",
+      "large": "chongyue_background.png",
+      "scene": "bg_chongyue.png",
+      "crop": [
+        0.54,
+        0.43
+      ]
+    },
+    "LEVEL_2_NIAN": {
+      "name": "年",
+      "portrait": "nian.png",
+      "large": "nian_background.png",
+      "scene": "bg_nian.png",
+      "crop": [
+        0.47,
+        0.48
+      ]
+    },
+    "LEVEL_3_DUSK": {
+      "name": "夕",
+      "portrait": "dusk.png",
+      "large": "xi_background.png",
+      "scene": "bg_dusk.png",
+      "crop": [
+        0.48,
+        0.47
+      ]
+    },
+    "LEVEL_4_SHU": {
+      "name": "黍",
+      "portrait": "shu.png",
+      "large": "shu_background.png",
+      "scene": "bg_shu.png",
+      "crop": [
+        0.51,
+        0.43
+      ]
+    },
+    "LEVEL_5_WANG": {
+      "name": "望",
+      "portrait": "wang.png",
+      "large": "wang_background.png",
+      "scene": "bg_wang.png",
+      "crop": [
+        0.6,
+        0.47
+      ]
+    },
+    "LEVEL_0_Doctor": {
+      "name": "博士 · 隐藏关",
+      "scene": "背景.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_TEST": {
+      "name": "通用测试关",
+      "scene": "bg_fight.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_6_JIE": {
+      "name": "颉",
+      "portrait": "jie.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_7_YI": {
+      "name": "易",
+      "portrait": "yi.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_8_JI": {
+      "name": "绩",
+      "portrait": "ji.png",
+      "crop": [
+        0.52,
+        0.51
+      ]
+    },
+    "LEVEL_9_JUN": {
+      "name": "均",
+      "portrait": "jun.png",
+      "crop": [
+        0.5,
+        0.6
+      ]
+    },
+    "LEVEL_10_LING": {
+      "name": "令",
+      "portrait": "ling.png",
+      "large": "ling_background.png",
+      "crop": [
+        0.52,
+        0.52
+      ]
+    },
+    "LEVEL_11_YU": {
+      "name": "余",
+      "portrait": "yu.png",
+      "large": "yu_background.png",
+      "crop": [
+        0.52,
+        0.52
+      ]
+    }
+  },
   "order": 10,
   "motif": "lattice",
   "colors": {

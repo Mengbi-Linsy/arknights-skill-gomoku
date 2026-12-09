@@ -1,5 +1,50 @@
 # 岁影弈 · 界园皮肤截图验收
 
+## 第四轮：`dreamcore_jieyuan` 粉主绿辅全面重构验收（V2 定稿）
+
+在不修改 `original`、旧 `jade_lattice`（14 项素材 SHA256 100% 不变）、`wood`、`ink` 的前提下，将独立第 5 套皮肤 `dreamcore_jieyuan`（`界园梦核 · 粉青幻境`，`order: 50`）全面重构为**粉为主、绿为辅（樱瓷粉 + 烟灰青瓷）**的纯 Pygame 原生渲染引擎。设计设定与素材清单见 [岁家视觉设定圣经](SUI_FAMILY_ART_BIBLE.md)、[Figma 设计系统规范](FIGMA_DESIGN_SYSTEM_RULES.md) 与 [界园梦核素材清单](DREAMCORE_ASSET_MANIFEST.json)。
+
+| 画面 | 验收要点与实机 Pygame 截图证据 |
+| --- | --- |
+| 主菜单与交互动效 | 开场 1.0 秒 5 部件真实荷花绽放 + 背后 360° 星莲光晕、F1 秦汉小篆「岁陵」雕瓷圆印、`MaShanZheng`「岁 影 弈」、四大祠堂与正下方 T2 游园入场票券 1 对 1 悬停柔光联动、点击 380 ms「小篆朱印已验票 → 副券沿齿孔倾转撕落淡出」动效、右上雕瓷「设置」「退出」。[荷花绽放四帧](../../artifacts/design/dreamcore_v2_menu_lotus_strip.png) · [主菜单悬停](../../artifacts/design/dreamcore_v2_menu_hover.png) · [检票撕副券](../../artifacts/design/dreamcore_v2_menu_tear.png) |
+| 五大主线关卡对局 | 居中 15×15 樱瓷玉枰（`Rect(344, 52, 616, 616)`，原点 `(372, 80)`，`CELL_SIZE = 40`）、D2 错位双立绘协同、全员统一 `LongCang` 主题色大名与 `FZ_XiaoZhuan` 单字刻章、清雅克制主题诗牌配 6× 超采样精绘一一对应小贴图、重岳改沉稳乌檀古棕配「朔」印、望配高对比黑白围棋子与快棋倒计时、右翼 M4-A 水平雕瓷技能符牌与冰冻/炸弹瞄准/播种显示。[第一关·重岳](../../artifacts/design/dreamcore_v2_match_chongyue.png) · [第二关·年](../../artifacts/design/dreamcore_v2_match_nian.png) · [第三关·夕（冰冻+瞄准）](../../artifacts/design/dreamcore_v2_match_dusk.png) · [第四关·黍（种子）](../../artifacts/design/dreamcore_v2_match_shu.png) · [第五关·望（黑白围棋+快棋）](../../artifacts/design/dreamcore_v2_match_wang.png) |
+| 扩展角色、PvP 与 6 技能公告 | 验证令/余 D2 双立绘、易单立绘优雅回退、本地双人「黑白对弈」莲华左翼、Debug 全 6 技能动态间距与居中天灾公告横幅/五连高亮。[令/余/易/PvP](../../artifacts/design/dreamcore_v2_match_ling_yu_yi_pvp.png) · [6 技能与天灾公告](../../artifacts/design/dreamcore_v2_match_debug6_notice.png) |
+| P5 雕云明窗全套弹窗 | 樱瓷雕云曲角明窗 + 窗外 100% 完整无截断粉青动态山峦与流云，覆盖设置分页（`1/2 ↔ 2/2`）、暂停菜单、明底联机地址输入框、关卡通关/全部通关/挑战未过结算及 Debug 关卡面板。[设置 P1](../../artifacts/design/dreamcore_v2_settings_p1.png) · [设置 P2](../../artifacts/design/dreamcore_v2_settings_p2.png) · [暂停](../../artifacts/design/dreamcore_v2_pause.png) · [联机输入](../../artifacts/design/dreamcore_v2_network.png) · [结算与 Debug](../../artifacts/design/dreamcore_v2_results_and_debug.png) |
+| 多分辨率与四套旧皮肤回归 | `WindowViewport` 验证 960×540、1280×720、1440×900 渲染与居中棋盘交点往返换算（1440×900 上下留边不触发点击）；同步回归 `original`、`jade_lattice`、`wood`、`ink` 零污染。[960×540](../../artifacts/design/dreamcore_v2_viewport_960x540.png) · [1280×720](../../artifacts/design/dreamcore_v2_viewport_1280x720.png) · [1440×900](../../artifacts/design/dreamcore_v2_viewport_1440x900.png) · [四套旧皮肤回归](../../artifacts/design/legacy_4skins_regression.png) |
+
+### 第四轮自动化回归结果
+
+使用 `.\.venv\Scripts\python.exe -B`（`SDL_VIDEODRIVER=dummy` + 隔离临时 `SUI_GOMOKU_SETTINGS`，零 PIL/numpy 运行时依赖）全部通过：
+- **语法检查**：根目录 17 个 `.py` 文件 `ast.parse` 全部通过。
+- **旧界园资产零污染**：`docs/design/ASSET_MANIFEST.json` 登记的 14 项 `jade_lattice` 素材 SHA256 100% 与原值一致。
+- **五套皮肤发现与缺素材回退**：5 套皮肤全部正确发现；空 `skins/` 目录仅保留 `original` 且正常完成主菜单/棋盘/结算绘制；删除 `dreamcore_jieyuan/generated/horiz_talisman_plate.png` 后自动跳过受损皮肤且其余 4 套不受影响；选择不存在皮肤 key 安全回退 `original`。
+- **设置分页与持久化**：`1/2 -> 2/2` 分页、实时预览、Esc 撤销回退、滑块/开关调整与应用落盘重启读回全部通过。
+- **棋盘坐标与核心玩法**：`dreamcore_jieyuan`（居中 `(372, 80)`）、`jade_lattice`（原位 `(105, 88)`）与 `original` 全 225 交点像素往返无偏差；祠堂/票券点击、右上设置与退出点击、380ms 撕副券状态机、五连胜负、悔棋/冰冻拦截/炸弹/播种蔓延与枯萎、AI 应手、快棋暂停补时及本机 TCP 双向 JSON 通信全部通过。
+
+## 第三轮：新增第五套「界园梦核（绿粉幻境）」皮肤（`dreamcore_jieyuan`）
+
+本轮在不改动 `original`、旧 `jade_lattice`、`wood`、`ink` 的前提下，新增独立第五套中式梦核绿粉主题皮肤 `dreamcore_jieyuan`（独立目录 `assets/skins/dreamcore_jieyuan/` 与独立适配器 `dreamcore_ui.py`）。设计说明与素材清单见 [界园梦核设计说明](DREAMCORE_STUDY.md) 与 [界园梦核素材清单](DREAMCORE_ASSET_MANIFEST.json)。
+
+| 画面 | 验收要点与截图证据 |
+| --- | --- |
+| 黄金主菜单 | 全幅 16:9 绿粉中式梦核园林全景、青粉色散「岁影弈」标题与竖排「界园」印章、切角编号模式卡与 140ms 绿粉悬停扫光、左下可见「设置」按钮。[主菜单](../../artifacts/design/dreamcore_golden_menu.png) |
+| 设置与分页 | 5 套皮肤自动触发 2 页分页（`1 / 2` 与 `2 / 2`），`<`/`>` 箭头在八角框内居中清晰；`dreamcore_jieyuan` 位于第 2 页；顺带修复了设置页「开启」开关文字宽度分支与底栏「本地开发工具 / 输入密码」重叠问题（旧界园同样受益）。[设置 P1](../../artifacts/design/dreamcore_settings_p1.png) · [设置 P2（界园梦核）](../../artifacts/design/dreamcore_settings_p2.png) · [旧界园设置回归](../../artifacts/design/jade_lattice_settings_p1_regress.png) |
+| 棋盘、HUD 与技能 | 瓷青中心 + 外缘桃粉梦雾 15×15 棋盘、松墨黑子与珠光粉白子、桃粉最后落子与五连高亮、青冰冻格、嫩绿种子、夕与重岳角色青粉祥云光环、快棋 1.8s 倒计时与环境公告栏。[对局与技能选中](../../artifacts/design/dreamcore_match.png) · [快棋/五连/公告](../../artifacts/design/dreamcore_notice.png) |
+| 暂停菜单 | 深松青粉雾面板、桃粉主按钮「继续游戏」、背景音乐/音效与语音（与主菜单持久化共用）/5 套皮肤循环切换、回到主菜单与退出游戏互不遮挡。[暂停](../../artifacts/design/dreamcore_pause.png) |
+| 结算与联机 | 关卡通关（夕）、全部通关（望）、挑战未过（重岳）与网络对战地址输入弹窗均保持统一色散标题、绿粉切角边框与清晰对比度。[关卡通关](../../artifacts/design/dreamcore_result_clear.png) · [全部通关](../../artifacts/design/dreamcore_result_allclear.png) · [挑战未过](../../artifacts/design/dreamcore_result_lose.png) · [联机输入](../../artifacts/design/dreamcore_network.png) |
+| 多分辨率缩放 | 通过 `WindowViewport` 实测 960 × 540、1280 × 720、1440 × 900 渲染与点击坐标往返校验，1440 × 900 上下留边不触发画布点击。[960 × 540](../../artifacts/design/dreamcore_viewport_960x540.png) · [1280 × 720](../../artifacts/design/dreamcore_viewport_1280x720.png) · [1440 × 900](../../artifacts/design/dreamcore_viewport_1440x900.png) |
+
+### 第三轮自动化回归结果
+
+使用 `.\.venv\Scripts\python.exe -B` 与隔离临时 `SUI_GOMOKU_SETTINGS` 执行并通过：
+- 语法检查：全部根目录 `.py` `ast.parse` 通过；本次修改文件 `git diff --check` 零空白错误。
+- 五套皮肤完整切换：`jade_lattice`、`original`、`wood`、`ink`、`dreamcore_jieyuan` 全部发现并完成主菜单、棋盘、HUD、暂停、公告与结算渲染及来回切换。
+- 旧界园资产零污染：`docs/design/ASSET_MANIFEST.json` 中 14 项 `jade_lattice` 素材 SHA256 全部与原值一致。
+- 设置交互与持久化：`1/2 -> 2/2` 分页点击、主菜单即时预览、Esc 撤销回退、开关与滑块修改及「应用」写入重启读回。
+- 缺素材与保底回退：空 skins 目录下仅保留 `original` 且可正常完成主菜单/棋盘/结算绘制；删除 `dreamcore_jieyuan/generated/board_surface.png` 后自动跳过损坏皮肤且其余 4 套不受影响；选择不存在皮肤 key 安全回退 `original`。
+- 核心玩法与联机：15×15 五连胜负、悔棋、冰冻落子拦截、AI 应手、本机 TCP 双向 JSON 通信、暂停菜单音效同步写盘与 5 皮肤循环、快棋暂停补时、关卡通关推进（第一关重岳 → 第二关年）均通过。
+- 已知待观察项：因当前 `.venv` 无 PyInstaller，未重新打包 `dist/main.exe`（保留原有构建产物未动）。
+
 ## 第二轮
 
 本轮按两张问题截图重新检查了配色、暂停边框和人物取景。[参考审计与 Figma 研究板](JIEYUAN_STUDY.md)

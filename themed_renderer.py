@@ -11,8 +11,9 @@ from constants import (
     SkillType, WHITE_PLAYER, BLITZ_TIME_LIMIT, EMPTY,
 )
 from renderer import GameRenderer
+from dreamcore_ui import DreamcoreJieyuanUI
 from event_ui import JieyuanUI, PAUSE_RECT as EVENT_PAUSE_RECT, SETTINGS_RECT as EVENT_SETTINGS_RECT
-from ui_themes import EVENT_ART
+from ui_themes import DREAMCORE_ART, EVENT_ART
 from ui_widgets import UI
 
 LEVEL_NAMES = {
@@ -21,15 +22,14 @@ LEVEL_NAMES = {
     LevelType.LEVEL_3_DUSK: ("夕", "三"),
     LevelType.LEVEL_4_SHU: ("黍", "四"),
     LevelType.LEVEL_5_WANG: ("望", "五"),
-}
-# Original artwork keys and framing guides measured within the nontransparent bounds.
-# Coordinates describe the face center and the height ending near the waist.
-PORTRAIT_GUIDES = {
-    LevelType.LEVEL_1_CHONGYUE: ("chongyue", .54, .43),
-    LevelType.LEVEL_2_NIAN: ("nian", .47, .48),
-    LevelType.LEVEL_3_DUSK: ("dusk", .48, .47),
-    LevelType.LEVEL_4_SHU: ("shu", .51, .43),
-    LevelType.LEVEL_5_WANG: ("wang", .60, .47),
+    LevelType.LEVEL_0_Doctor: ("博士", ""),
+    LevelType.LEVEL_TEST: ("测试关", ""),
+    LevelType.LEVEL_6_JIE: ("颉", "六"),
+    LevelType.LEVEL_7_YI: ("易", "七"),
+    LevelType.LEVEL_8_JI: ("绩", "八"),
+    LevelType.LEVEL_9_JUN: ("均", "九"),
+    LevelType.LEVEL_10_LING: ("令", "十"),
+    LevelType.LEVEL_11_YU: ("余", "十一"),
 }
 MENU_MODES = (
     ("normal", "普通模式", "经典关卡闯关"),
@@ -55,34 +55,63 @@ class ThemedRenderer(GameRenderer):
         self._menu_button_rects = {}
         self.art = {}
         self.mode = None
+        self.debug_mode = False
         self.pointer = pygame.mouse.get_pos
         self.timer = None
+        opaque_roles = {"menu", "match", "board_surface", "panel_veil"}
+        required_roles = DREAMCORE_ART if theme.ui_style == "dreamcore" else (EVENT_ART if theme.event_ui else frozenset())
         for key, path in theme.art.items():
             try:
                 source = pygame.image.load(path)
-                self.art[key] = source.convert_alpha() if theme.event_ui and key not in {"menu", "match"} else source.convert()
+                self.art[key] = source.convert_alpha() if theme.event_ui and key not in opaque_roles else source.convert()
             except (OSError, pygame.error) as error:
-                if key == "menu" or (theme.event_ui and key in EVENT_ART):
+                if key == "menu" or key in required_roles:
                     raise
                 print(f"[皮肤] {theme.name} {key}: {error}")
-        self.event_ui = JieyuanUI(self.ui, self.art) if theme.event_ui else None
+        if theme.ui_style == "dreamcore":
+            self.event_ui = DreamcoreJieyuanUI(self.ui, self.art)
+        elif theme.event_ui:
+            self.event_ui = JieyuanUI(self.ui, self.art)
+        else:
+            self.event_ui = None
+        self._is_dreamcore = theme.ui_style == "dreamcore"
+        self._current_level = LevelType.LEVEL_1_CHONGYUE
         self.ui.event_style = self.event_ui
 
     @property
+    def _board_origin(self):
+        return self.event_ui.board_origin if self._is_dreamcore else BOARD_ORIGIN
+
+    @property
+    def _board_rect(self):
+        return self.event_ui.board_rect if self._is_dreamcore else BOARD_RECT
+
+    @property
     def settings_rect(self):
-        return EVENT_SETTINGS_RECT if self.event_ui else SETTINGS_RECT
+        return self.event_ui.settings_rect if self.event_ui else SETTINGS_RECT
+
+    @property
+    def exit_rect(self):
+        return self.event_ui.exit_rect if self._is_dreamcore else None
 
     @property
     def pause_rect(self):
-        return self.event_ui.action_bounds(EVENT_PAUSE_RECT) if self.event_ui else PAUSE_ENTRY_RECT
+        return self.event_ui.action_bounds(self.event_ui.pause_rect) if self.event_ui else PAUSE_ENTRY_RECT
 
     def get_pixel_from_cell(self, row, col):
-        return BOARD_ORIGIN[0] + col * CELL_SIZE, BOARD_ORIGIN[1] + row * CELL_SIZE
+        origin = self._board_origin
+        return origin[0] + col * CELL_SIZE, origin[1] + row * CELL_SIZE
 
     def get_cell_from_pos(self, mouse_x, mouse_y):
+        origin = self._board_origin
         return super().get_cell_from_pos(
-            mouse_x - BOARD_ORIGIN[0] + MARGIN, mouse_y - BOARD_ORIGIN[1] + MARGIN
+            mouse_x - origin[0] + MARGIN, mouse_y - origin[1] + MARGIN
         )
+
+    def get_menu_click(self, mouse_x, mouse_y):
+        if self._is_dreamcore:
+            return self.event_ui.mode_hit(mouse_x, mouse_y)
+        return super().get_menu_click(mouse_x, mouse_y)
 
     @lru_cache(maxsize=24)
     def _crop(self, key, width, height):
@@ -176,13 +205,46 @@ class ThemedRenderer(GameRenderer):
     def draw_board(self, level=LevelType.LEVEL_1_CHONGYUE, pvp_mode=False):
         ui = self.ui
         self.timer = None
+        self._current_level = level
+        if self._is_dreamcore:
+            is_pvp = bool(pvp_mode or self.mode in {"pvp", "net"})
+            art_tuple = (None, None, None) if is_pvp else self._original_level_art(level)
+            self.event_ui.match_background(level, is_pvp, art_tuple)
+            board_rect = self._board_rect
+            self.event_ui.board_frame(board_rect, level, is_pvp)
+            field = board_rect.inflate(-6, -6)
+            self.event_ui.board_grain(field, level, is_pvp)
+            grid_rgb, coord_rgb, star_rgb, _ = self.event_ui.board_palette(level, is_pvp)
+            origin = self._board_origin
+            top, bottom = origin[1], self.get_pixel_from_cell(14, 14)[1]
+            left, right = origin[0], self.get_pixel_from_cell(14, 14)[0]
+            coord_font = ui.font("number", 11)
+            for index in range(BOARD_SIZE):
+                x, y = self.get_pixel_from_cell(index, index)
+                lw = 2 if index in (0, BOARD_SIZE - 1) else 1
+                pygame.draw.line(self.screen, grid_rgb, (left, y), (right, y), lw)
+                pygame.draw.line(self.screen, grid_rgb, (x, top), (x, bottom), lw)
+                c_top = coord_font.render(f"{index + 1:02}", True, coord_rgb)
+                self.screen.blit(c_top, c_top.get_rect(center=(x, top - 14)))
+                c_left = coord_font.render(chr(65 + index), True, coord_rgb)
+                self.screen.blit(c_left, c_left.get_rect(center=(left - 15, y)))
+            for row, col in ((3, 3), (3, 11), (7, 7), (11, 3), (11, 11)):
+                pygame.draw.circle(self.screen, star_rgb, self.get_pixel_from_cell(row, col), 4)
+            return
+
         if self.event_ui:
-            self.screen.fill(ui.c("ink"))
+            if hasattr(self.event_ui, "match_background"):
+                self.event_ui.match_background()
+            else:
+                self.screen.fill(ui.c("ink"))
         else:
             self._surround()
         if self.event_ui:
-            pygame.draw.rect(self.screen, ui.c("panel"), BOARD_RECT)
-            self.event_ui.outline(BOARD_RECT, 0)
+            if hasattr(self.event_ui, "board_frame"):
+                self.event_ui.board_frame(BOARD_RECT)
+            else:
+                pygame.draw.rect(self.screen, ui.c("panel"), BOARD_RECT)
+                self.event_ui.outline(BOARD_RECT, 0)
         else:
             ui.panel(BOARD_RECT)
         field = BOARD_RECT.inflate(-10, -10)
@@ -227,28 +289,42 @@ class ThemedRenderer(GameRenderer):
     def _draw_board_texture(self, field):
         self.screen.blit(self._board_texture(field.size), field)
 
-    @lru_cache(maxsize=8)
-    def _stone(self, player):
+    @lru_cache(maxsize=12)
+    def _stone(self, player, weiqi=False):
         size = (42, 42)
         tile = pygame.Surface(size, pygame.SRCALPHA)
-        color = "black" if player == BLACK_PLAYER else "white"
-        light = self.ui.c(color + "_light")
-        dark = self.ui.c(color + "_dark")
-        pygame.draw.circle(tile, (27, 24, 15, 85), (22, 24), PIECE_RADIUS)
+        if weiqi:
+            light = pygame.Color(86, 92, 98) if player == BLACK_PLAYER else pygame.Color(255, 255, 255)
+            dark = pygame.Color(14, 16, 20) if player == BLACK_PLAYER else pygame.Color(206, 208, 216)
+            rim = (10, 12, 16) if player == BLACK_PLAYER else (136, 138, 148)
+        else:
+            color = "black" if player == BLACK_PLAYER else "white"
+            light = self.ui.c(color + "_light")
+            dark = self.ui.c(color + "_dark")
+            rim = (12, 18, 18) if player == BLACK_PLAYER else (136, 114, 126) if self._is_dreamcore else (101, 94, 78)
+        shadow_col = (70, 40, 56, 76) if self._is_dreamcore else (27, 24, 15, 85)
+        pygame.draw.circle(tile, shadow_col, (22, 24), PIECE_RADIUS)
         pygame.draw.circle(tile, dark, (21, 20), PIECE_RADIUS)
-        pygame.draw.circle(tile, (12, 18, 18) if player == BLACK_PLAYER else (101, 94, 78), (21, 20), PIECE_RADIUS, 1)
+        pygame.draw.circle(tile, rim, (21, 20), PIECE_RADIUS, 1)
         for radius in range(PIECE_RADIUS - 2, 0, -1):
             weight = (PIECE_RADIUS - radius) / PIECE_RADIUS
-            color = dark.lerp(light, 0.28 + weight * 0.72)
-            pygame.draw.circle(tile, color, (20 - int(weight * 5), 19 - int(weight * 6)), radius)
+            grad = dark.lerp(light, 0.28 + weight * 0.72)
+            pygame.draw.circle(tile, grad, (20 - int(weight * 5), 19 - int(weight * 6)), radius)
         return tile
 
     def draw_piece(self, row, col, player):
         x, y = self.get_pixel_from_cell(row, col)
-        self.screen.blit(self._stone(player), (x - 21, y - 20))
+        weiqi = (self._is_dreamcore and self.mode not in {"pvp", "net"}
+                 and self._current_level == LevelType.LEVEL_5_WANG)
+        self.screen.blit(self._stone(player, weiqi), (x - 21, y - 20))
 
     def draw_seed(self, row, col):
         x, y = self.get_pixel_from_cell(row, col)
+        if self._is_dreamcore:
+            pygame.draw.circle(self.screen, (74, 125, 96), (x, y), 12)
+            pygame.draw.circle(self.screen, (156, 208, 174), (x, y), 9)
+            pygame.draw.circle(self.screen, (242, 214, 122), (x, y), 4)
+            return
         pygame.draw.circle(self.screen, self.ui.c("grid"), (x, y), 12)
         self.ui.diamond((x, y), 8, "growth")
         self.ui.rule((x, y - 4), (x, y + 4), "grid")
@@ -259,9 +335,16 @@ class ThemedRenderer(GameRenderer):
                 if frozen:
                     x, y = self.get_pixel_from_cell(row, col)
                     rect = pygame.Rect(x - 17, y - 17, 34, 34)
-                    self.ui.tint(rect, "ice", 145)
-                    self.ui.corner(rect, 8, "grid")
-                    self.ui.diamond((x, y), 8, "grid", 1)
+                    if self._is_dreamcore:
+                        frost = pygame.Surface(rect.size, pygame.SRCALPHA)
+                        pygame.draw.rect(frost, (152, 218, 224, 132), frost.get_rect(), border_radius=7)
+                        pygame.draw.rect(frost, (86, 168, 180, 224), frost.get_rect(), width=2, border_radius=7)
+                        self.screen.blit(frost, rect)
+                        pygame.draw.circle(self.screen, (245, 253, 255), (x, y), 3)
+                    else:
+                        self.ui.tint(rect, "ice", 145)
+                        self.ui.corner(rect, 8, "grid")
+                        self.ui.diamond((x, y), 8, "grid", 1)
 
     def draw_skill_target_preview(self, skill, grid):
         cell = self.get_cell_from_pos(*self.pointer())
@@ -269,7 +352,7 @@ class ThemedRenderer(GameRenderer):
             return
         row, col = cell
         x, y = self.get_pixel_from_cell(row, col)
-        bounds = BOARD_RECT.inflate(-18, -18)
+        bounds = self._board_rect.inflate(-14, -14) if self._is_dreamcore else BOARD_RECT.inflate(-18, -18)
         color = "danger"
         if skill == SkillType.BOMB:
             area = pygame.Rect(x - 60, y - 60, 120, 120)
@@ -289,6 +372,10 @@ class ThemedRenderer(GameRenderer):
 
     def draw_last_move_highlight(self, row, col):
         x, y = self.get_pixel_from_cell(row, col)
+        if self._is_dreamcore:
+            pygame.draw.circle(self.screen, (232, 76, 124), (x, y), 4)
+            pygame.draw.circle(self.screen, (255, 244, 248), (x, y), 4, 1)
+            return
         self.ui.corner(pygame.Rect(x - 19, y - 19, 39, 39), 6, "grid")
         self.ui.diamond((x, y), 4, "danger")
 
@@ -321,26 +408,35 @@ class ThemedRenderer(GameRenderer):
         if portrait is not None:
             self.screen.blit(portrait, portrait.get_rect(midbottom=area.midbottom))
 
-    @lru_cache(maxsize=5)
+    @lru_cache(maxsize=16)
     def _original_level_art(self, level):
-        character = PORTRAIT_GUIDES.get(level)
-        if character is None:
-            return None, None
-        name, _, _ = character
-        try:
-            backdrop = pygame.image.load(IMAGE_PATHS[f"bg_level{level.value}"]).convert()
-        except (OSError, pygame.error):
-            backdrop = self.get_bg_image(level)
-        try:
-            portrait = pygame.image.load(IMAGE_PATHS[f"boss_{name}"]).convert_alpha()
-        except (OSError, pygame.error):
+        config = self.ui.theme.characters.get(level, {})
+
+        def load(path, alpha=False):
+            if path is None:
+                return None
+            try:
+                image = pygame.image.load(path)
+                return image.convert_alpha() if alpha else image.convert()
+            except (OSError, pygame.error):
+                return None
+
+        scene = load(config.get("scene"))
+        if scene is None:
+            scene = self.get_bg_image(level)
+        portrait = load(config.get("portrait"), alpha=True)
+        if portrait is None:
             portrait = self.get_boss_image(level)
         if portrait is not None:
             bounds = portrait.get_bounding_rect(min_alpha=32)
             portrait = portrait.subsurface(bounds).copy() if bounds.width and bounds.height else None
             if portrait is not None:
                 portrait.set_alpha(255)
-        return backdrop, portrait
+        large = load(config.get("large"), alpha=True)
+        if large is not None:
+            bounds = large.get_bounding_rect(min_alpha=20)
+            large = large.subsurface(bounds).copy() if bounds.width and bounds.height else None
+        return scene, portrait, large
 
     @staticmethod
     def _cover_image(image, area_size):
@@ -355,20 +451,33 @@ class ThemedRenderer(GameRenderer):
         area = pygame.Rect((0, 0), size)
         scene = pygame.Surface(size, pygame.SRCALPHA)
         scene.fill(ui.c("panel"))
-        backdrop, portrait = self._original_level_art(level)
+        backdrop, portrait, large = self._original_level_art(level)
         if backdrop is not None:
             image = self._cover_image(backdrop, size)
             scene.blit(image, image.get_rect(center=area.center))
         else:
-            scene.blit(self._crop("match", *size), (0, 0))
+            stage = self.art.get("zone_backdrop")
+            if stage is not None:
+                cover = self._cover_image(stage, size)
+                scene.blit(cover, cover.get_rect(center=area.center))
         grade = pygame.Surface(size, pygame.SRCALPHA)
         grade.fill((*ui.c("background")[:3], 84 if banner else 48))
         scene.blit(grade, (0, 0))
 
         if portrait is not None:
-            decor_size = round(area.height * (.88 if banner else .63))
+            composition = large or portrait
+            shadow_height = round(area.height * (1.13 if banner else .96))
+            shadow_width = round(shadow_height * composition.get_width() / composition.get_height())
+            shadow_width = min(shadow_width, round(area.width * .86))
+            shadow_height = round(shadow_width * composition.get_height() / composition.get_width())
+            faded_art = pygame.transform.smoothscale(composition, (shadow_width, shadow_height)).copy()
+            faded_art.set_alpha(77 if large is not None else 58)
+            art_center = (round(area.width * (.75 if banner else .58)), round(area.height * .57))
+            scene.blit(faded_art, faded_art.get_rect(center=art_center))
+
+            decor_size = round(area.height * (.94 if banner else .68)) if ui.theme.ui_style == "dreamcore" else round(area.height * (.88 if banner else .63))
             ring = self.event_ui._scaled("portrait_ring", (decor_size, decor_size)).copy()
-            ring.set_alpha(75)
+            ring.set_alpha(138 if ui.theme.ui_style == "dreamcore" else 75)
             ring_x = round(area.width * (.76 if banner else .54))
             scene.blit(ring, ring.get_rect(center=(ring_x, round(area.height * .57))))
 
@@ -378,7 +487,7 @@ class ThemedRenderer(GameRenderer):
             full_x = round(area.width * (.48 if banner else .22))
             scene.blit(full_figure, full_figure.get_rect(midbottom=(full_x, area.height - 6)))
 
-            _, face_x, upper_height = PORTRAIT_GUIDES[level]
+            face_x, upper_height = self.ui.theme.characters.get(level, {}).get("crop", (.5, .52))
             face = round(portrait.get_width() * face_x)
             crop_height = round(portrait.get_height() * upper_height)
             display_height = round(area.height * (.94 if banner else .76))
@@ -425,6 +534,20 @@ class ThemedRenderer(GameRenderer):
                      winner=EMPTY, shift_count=0, punch_count=0, plant_count=0):
         ui = self.ui
         mode = self.mode
+        if self._is_dreamcore:
+            status, _ = self._get_turn_status(game_state, current_player, active_skill, game_over, winner)
+            order = (
+                (SkillType.SHIFT, "移位", shift_count if current_level == LevelType.LEVEL_1_CHONGYUE else 0),
+                (SkillType.PUNCH, "破阵", punch_count), (SkillType.BOMB, "炸弹", bomb_count),
+                (SkillType.FREEZE, "冰冻", freeze_count), (SkillType.PLANT, "耕耘", plant_count),
+                (SkillType.UNDO, "悔棋", undo_count),
+            )
+            visible = [(skill, name, count) for skill, name, count in order if count > 0]
+            self.button_rects = self.event_ui.draw_match_wings(
+                current_level, mode, status, game_state == GameState.SKILL_SELECT,
+                visible, active_skill, self.timer, self.debug_mode, self.pointer(),
+            )
+            return
         if self.event_ui:
             self.event_ui.paper(HUD_RECT)
             image = pygame.Rect(750, 110, 446, 169)
@@ -438,7 +561,9 @@ class ThemedRenderer(GameRenderer):
             ui.corner(image, 10)
         if mode not in {"pvp", "net"}:
             level_name, ordinal = LEVEL_NAMES.get(current_level, ("岁家", "一"))
-            ui.text(f"第{ordinal}关", (769, 139), 17, "accent")
+            level_name = ui.theme.characters.get(current_level, {}).get("name", level_name)
+            ui.text(f"第{ordinal}关" if ordinal else ("隐藏关" if current_level == LevelType.LEVEL_0_Doctor else "Debug 测试"),
+                    (769, 139), 17, "accent")
             ui.text(level_name, (767, 165), 47, role="event_title" if self.event_ui else "display", bold=True)
             if not self.event_ui:
                 self._boss(current_level, pygame.Rect(1007, 116, 177, 149))
@@ -497,6 +622,8 @@ class ThemedRenderer(GameRenderer):
                 for index, line in enumerate(poems[:2]):
                     ui.text(line, (1190, 605 + index * 24), 17, "accent", "display", "midright", max_width=305)
         ui.text("Esc  暂停", (757, 663), 15, "muted", anchor="midleft")
+        if self.debug_mode:
+            ui.text("F7  Debug", (1190, 663), 15, "accent", anchor="midright")
         if not self.event_ui:
             self._motif(pygame.Rect(1044, 654, 145, 13))
 
@@ -520,8 +647,33 @@ class ThemedRenderer(GameRenderer):
         ui = self.ui
         rect = pygame.Rect(234, 139, 812, 441)
         ui.panel(rect)
-        illustration = pygame.Rect(696, 155, 333, 409)
-        if self.event_ui:
+        illustration = pygame.Rect(684, 166, 314, 386) if self._is_dreamcore else pygame.Rect(696, 155, 333, 409)
+        if self._is_dreamcore:
+            # Luminous porcelain character art frame on right of P5 modal
+            art_card = pygame.Surface(illustration.size, pygame.SRCALPHA)
+            pygame.draw.rect(art_card, (253, 238, 245, 224), art_card.get_rect(), border_radius=12)
+            if level is not None:
+                _, portrait, large = self._original_level_art(level)
+                if large is not None:
+                    lw, lh = large.get_size()
+                    fit = 420 / max(1, max(lw, lh))
+                    la_s = pygame.transform.smoothscale(large, (max(10, round(lw * fit)), max(10, round(lh * fit))))
+                    la_s.set_alpha(96)
+                    art_card.blit(la_s, la_s.get_rect(center=(illustration.width // 2 + 12, illustration.height // 2 - 12)))
+                if portrait is not None:
+                    pw, ph = portrait.get_size()
+                    crop_h = max(10, round(ph * 0.78))
+                    sub = portrait.subsurface(pygame.Rect(0, 0, pw, crop_h)).copy()
+                    target_h = illustration.height - 16
+                    tw = max(10, round(pw * target_h / crop_h))
+                    sm = pygame.transform.smoothscale(sub, (tw, target_h))
+                    art_card.blit(sm, sm.get_rect(midbottom=(illustration.width // 2, illustration.height)))
+            else:
+                lotus = self.event_ui._lotus_frame(24, 92)
+                art_card.blit(lotus, lotus.get_rect(center=(illustration.width // 2, illustration.height // 2)))
+            pygame.draw.rect(art_card, (214, 156, 184, 215), art_card.get_rect(), width=2, border_radius=12)
+            self.screen.blit(art_card, illustration)
+        elif self.event_ui:
             self._show_character_scene(level, illustration)
             self.event_ui.wash_image("mist_cloud", pygame.Rect(246, 478, 394, 86), 54,
                                      align="bottomleft")
@@ -531,13 +683,20 @@ class ThemedRenderer(GameRenderer):
             if level is not None:
                 self._boss(level, illustration.inflate(-24, -21))
             ui.corner(illustration, 18)
-        ui.text(caption, (269, 193), 20, tone)
-        ui.text(title, (265, 229), 56, role="event_title" if self.event_ui else "display",
-                bold=not self.event_ui, max_width=410)
-        ui.rule((270, 314), (661, 314), tone)
+        ui.text(caption, (269, 193), 20, tone, role="display" if self._is_dreamcore else "body")
+        if self.event_ui and hasattr(self.event_ui, "chromatic_text"):
+            self.event_ui.chromatic_text(title, (265, 229), 56, role="event_title",
+                                         bold=True, max_width=410)
+        else:
+            ui.text(title, (265, 229), 56, role="event_title" if self.event_ui else "display",
+                    bold=not self.event_ui, max_width=410)
+        if self._is_dreamcore:
+            self.event_ui.divider((270, 314), (661, 314))
+        else:
+            ui.rule((270, 314), (661, 314), tone)
         if dialogue:
-            ui.wrap(dialogue, (270, 337), 390, 20, max_lines=4)
-        ui.text(hint, (270, 521), 18, "text" if self.event_ui else "muted", max_width=410)
+            ui.wrap(dialogue, (270, 337), 390, 20, color="text" if self._is_dreamcore else "muted", max_lines=4)
+        ui.text(hint, (270, 521), 18, "muted" if self._is_dreamcore else ("text" if self.event_ui else "muted"), max_width=410)
         if not self.event_ui:
             self._motif(pygame.Rect(269, 558, 395, 10))
 
@@ -548,6 +707,12 @@ class ThemedRenderer(GameRenderer):
                      "空格或点击 · 重新开始" if all_clear else "空格 · 进入下一关", level)
 
     def draw_game_over_overlay(self, winner, current_level=LevelType.LEVEL_1_CHONGYUE):
+        if self.debug_mode:
+            title = "调试胜利" if winner == BLACK_PLAYER else "调试失败"
+            name = self.ui.theme.characters.get(current_level, {}).get("name",
+                   LEVEL_NAMES.get(current_level, ("测试关", ""))[0])
+            self._result(title, f"Debug / {name}", "", "空格或点击 · 重试")
+            return
         if self.mode in {"pvp", "net"}:
             title = {BLACK_PLAYER: "黑方胜出", WHITE_PLAYER: "白方胜出"}.get(winner, "对局结束")
             self._result(title, "对局结算", "", "空格或点击 · 再开一局")
@@ -557,14 +722,21 @@ class ThemedRenderer(GameRenderer):
 
     def draw_environment_announcement(self, text, color, duration=None):
         ui = self.ui
-        rect = pygame.Rect(135, 75, 501, 61)
+        rect = pygame.Rect(384, 58, 536, 62) if self._is_dreamcore else pygame.Rect(135, 75, 501, 61)
         if self.event_ui:
-            pygame.draw.rect(self.screen, ui.c("panel"), rect)
-            self.event_ui.image("tip_background", rect)
+            if hasattr(self.event_ui, "announcement_plate"):
+                self.event_ui.announcement_plate(rect)
+            else:
+                pygame.draw.rect(self.screen, ui.c("panel"), rect)
+                self.event_ui.image("tip_background", rect)
         else:
             ui.panel(rect)
-        ui.diamond((157, rect.centery), 5, "danger")
-        ui.text(text, rect.center, 24, anchor="center", max_width=435)
+        if self._is_dreamcore:
+            self.event_ui._blit_text(self.screen, text, (rect.centerx, rect.centery - 1), 24,
+                                     (56, 24, 42), role="event_title", shadow_rgb=(255, 248, 251), max_width=450)
+        else:
+            ui.diamond((157, rect.centery), 5, "danger")
+            ui.text(text, rect.center, 24, anchor="center", max_width=435)
 
     def draw_pause_menu(self, music_volume, effects_volume):
         ui = self.ui
@@ -574,9 +746,18 @@ class ThemedRenderer(GameRenderer):
     def _pause_panel(self, music_volume, effects_volume):
         ui = self.ui
         ui.panel(pygame.Rect(375, 109, 530, 502))
-        ui.text("暂停", (411, 142), 37, role="event_title" if self.event_ui else "display",
-                bold=not self.event_ui)
-        ui.rule((411, 202), (869, 202))
+        if self.event_ui and hasattr(self.event_ui, "chromatic_text"):
+            t_rect = self.event_ui.chromatic_text("暂  停" if self._is_dreamcore else "暂停",
+                                                  (411, 142), 37, role="event_title", bold=True, offset=1)
+            if self._is_dreamcore:
+                self.event_ui.modal_seal((t_rect.right + 18, t_rect.centery), "园")
+        else:
+            ui.text("暂停", (411, 142), 37, role="event_title" if self.event_ui else "display",
+                    bold=not self.event_ui)
+        if self._is_dreamcore:
+            self.event_ui.divider((411, 202), (869, 202))
+        else:
+            ui.rule((411, 202), (869, 202))
         self.pause_menu_rects.clear()
 
         def action(key, label, rect, primary=False):
@@ -591,13 +772,17 @@ class ThemedRenderer(GameRenderer):
             ("effects", "音效与语音", effects_volume, 351),
             ("skin", "皮肤", ui.theme.name, 410),
         ):
-            ui.text(name, (413, y + 18), 21, anchor="midleft")
+            ui.text(name, (413, y + 18), 21, role="display" if self._is_dreamcore else "body", anchor="midleft")
             left = "skin_previous" if key == "skin" else f"{key}_down"
             right = "skin_next" if key == "skin" else f"{key}_up"
             action(left, "<" if key == "skin" else "-" if self.event_ui else "−", pygame.Rect(610, y, 38, 36))
             action(right, ">" if key == "skin" else "+", pygame.Rect(831, y, 38, 36))
             ui.text(value if key == "skin" else f"{value:.0%}", (739, y + 18), 20,
-                    anchor="center", role="body" if key == "skin" else "number", max_width=169)
-        ui.rule((411, 477), (869, 477))
+                    anchor="center", role="display" if (key == "skin" and self._is_dreamcore) else ("body" if key == "skin" else "number"),
+                    max_width=169)
+        if self._is_dreamcore:
+            self.event_ui.divider((411, 477), (869, 477))
+        else:
+            ui.rule((411, 477), (869, 477))
         action("main_menu", "回到主菜单", pygame.Rect(411, 507, 222, 45))
         action("exit", "退出游戏", pygame.Rect(647, 507, 222, 45))

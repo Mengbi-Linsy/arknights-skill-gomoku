@@ -3,6 +3,7 @@
 import os
 import random
 import sys
+from pathlib import Path
 from dataclasses import replace
 from tkinter import Tk, simpledialog
 from typing import Optional
@@ -15,9 +16,10 @@ from board import Board
 from constants import *
 from network import TCPSocket
 from game_view import GameView
+from debug_tools import DEBUG_STAGE_LEVELS, DEBUG_TEST_SEQUENCE
 from ui_settings import Settings, settings_path
 from ui_viewport import WindowViewport
-from ui_widgets import SettingsEditor
+from ui_widgets import DebugPanel, SettingsEditor
 
 
 def _synchronize_host_seed_state(board: Board, network_connection: TCPSocket) -> None:
@@ -40,8 +42,35 @@ def _synchronize_host_seed_state(board: Board, network_connection: TCPSocket) ->
 class GameApplication:
     """Own the live game state and coordinate menu, turns, networking, and drawing."""
 
+    def _enter_menu_mode(self, selected_mode: str) -> None:
+        self.game_mode = selected_mode
+        self.renderer.mode = selected_mode
+        self._set_music(self._game_music_path())
+        print(f"\n{'='*50}")
+        if selected_mode == 'normal':
+            print("进入【普通模式】- 经典关卡闯关")
+            self._initialize_level()
+        elif selected_mode == 'blitz':
+            print("进入【快棋模式】- 5秒落子时限")
+            self._initialize_level()
+        elif selected_mode == 'pvp':
+            print("进入【本地双人对战】- 纯净1v1")
+            self._initialize_level()
+        elif selected_mode == 'net':
+            print("进入【网络模式】-网络对战")
+            self._initialize_network_game()
+        print(f"{'='*50}")
+
     def _process_main_menu_frame(self) -> bool:
         if self.game_state == GameState.MAIN_MENU:
+            self._set_music(self.renderer.menu_music_path or self._game_music_path())
+            event_ui = None if self.renderer.old else getattr(self.renderer, "event_ui", None)
+            if event_ui is not None and hasattr(event_ui, "ticket_tear_ready") and not self.settings_editor:
+                ready_mode = event_ui.ticket_tear_ready()
+                if ready_mode is not None:
+                    self._enter_menu_mode(ready_mode)
+                    return True
+
             self.renderer.draw_main_menu()
             if self.settings_editor:
                 self.settings_editor.draw(self.renderer.ui)
@@ -55,33 +84,37 @@ class GameApplication:
                     self._handle_settings_event(event)
                 elif event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
-                        self.running = False
+                        if event_ui is not None and getattr(event_ui, "pending_tear_mode", None) is not None:
+                            event_ui.cancel_ticket_tear()
+                        else:
+                            self.running = False
+                    elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                        if event_ui is not None and getattr(event_ui, "pending_tear_mode", None) is not None:
+                            self._enter_menu_mode(event_ui.finish_ticket_tear())
+                            return True
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 1 and self.renderer.settings_hit(event.pos):
+                        if event_ui is not None and hasattr(event_ui, "cancel_ticket_tear"):
+                            event_ui.cancel_ticket_tear()
                         self.settings_skin_before_edit = self.renderer.skin
                         draft = replace(self.settings, skin=self.renderer.skin)
-                        self.settings_editor = SettingsEditor(draft, self.renderer.themes)
+                        self.settings_editor = SettingsEditor(
+                            draft, self.renderer.themes, debug_unlocked=self.debug_mode
+                        )
                         continue
+                    if event.button == 1 and self.renderer.exit_hit(event.pos):
+                        self.running = False
+                        continue
+                    if event_ui is not None and getattr(event_ui, "pending_tear_mode", None) is not None:
+                        self._enter_menu_mode(event_ui.finish_ticket_tear())
+                        return True
                     mouse_x, mouse_y = self.renderer.local_position(event.pos)
                     selected_mode = self.renderer.get_menu_click(mouse_x, mouse_y)
                     if selected_mode is not None:
-                        self.game_mode = selected_mode
-                        self.renderer.mode = selected_mode
-                        print(f"\n{'='*50}")
-                        if selected_mode == 'normal':
-                            print("进入【普通模式】- 经典关卡闯关")
-                            self._initialize_level()
-                        elif selected_mode == 'blitz':
-                            print("进入【快棋模式】- 5秒落子时限")
-                            self._initialize_level()
-                        elif selected_mode =='pvp':
-                            print("进入【本地双人对战】- 纯净1v1")
-                            self._initialize_level()
-                        elif selected_mode =='net':
-                            print("进入【网络模式】-网络对战")
-                            self._initialize_network_game()
-
-                        print(f"{'='*50}")
+                        if event_ui is not None and hasattr(event_ui, "start_ticket_tear"):
+                            event_ui.start_ticket_tear(selected_mode)
+                        else:
+                            self._enter_menu_mode(selected_mode)
             return True
         return False
 
@@ -96,9 +129,12 @@ class GameApplication:
                 editor.error = "皮肤资源不可用，已切回旧皮肤"
             else:
                 editor.error = ""
+            if self.game_state == GameState.MAIN_MENU:
+                self._set_music(self.renderer.menu_music_path or self._game_music_path())
         elif action == "cancel":
             self.renderer.select(self.settings_skin_before_edit)
             self.settings_editor = None
+            self._set_music(self.renderer.menu_music_path or self._game_music_path())
             self.renderer.draw_main_menu()
         elif action == "apply":
             if self._save_settings(editor.draft):
@@ -108,6 +144,24 @@ class GameApplication:
                 self.renderer.draw_main_menu()
             else:
                 editor.error = "保存失败，请重试"
+        elif action == "debug_authenticated":
+            if not self.debug_mode:
+                self.debug_previous_skin = self.renderer.skin
+            self.debug_mode = True
+            self.renderer.debug_mode = True
+            editor.debug_unlocked = True
+            editor.debug_panel_open = True
+        elif action == "debug_start":
+            level = editor.selected_debug_level
+            self.settings_editor = None
+            self._start_debug_level(level)
+        elif action == "debug_disable":
+            self.debug_mode = False
+            self.renderer.debug_mode = False
+            editor.debug_unlocked = False
+            editor.debug_panel_open = False
+        elif action == "debug_close":
+            editor.debug_panel_open = False
 
     def _save_settings(self, settings) -> bool:
         try:
@@ -124,6 +178,90 @@ class GameApplication:
         except pygame.error:
             pass
         self.renderer.set_effect_volume(self.sound_effect_volume * self.settings.master)
+
+    @staticmethod
+    def _game_music_path() -> Path:
+        return Path(SOUND_DIR) / "bgm.mp3"
+
+    def _set_music(self, path) -> None:
+        if not pygame.mixer.get_init():
+            return
+        track = Path(path)
+        if getattr(self, "current_music_path", None) == track:
+            return
+        try:
+            pygame.mixer.music.load(str(track))
+            pygame.mixer.music.set_volume(self.music_volume * self.settings.master)
+            pygame.mixer.music.play(-1)
+            self.current_music_path = track
+        except (pygame.error, OSError) as error:
+            print(f"[音频] {track.name} 加载失败：{error}")
+
+    def _start_debug_level(self, level) -> None:
+        self.debug_mode = True
+        if level in DEBUG_STAGE_LEVELS and not self.renderer.has_character_theme:
+            if not hasattr(self, "debug_previous_skin"):
+                self.debug_previous_skin = self.renderer.skin
+            character_theme = next(
+                (key for key, theme in self.renderer.themes.items() if theme.event_ui),
+                self.renderer.skin,
+            )
+            self.renderer.select(character_theme)
+        self.renderer.debug_mode = True
+        self.game_mode = "normal"
+        self.renderer.mode = "normal"
+        self.network_connection = None
+        self._set_music(self._game_music_path())
+        self._initialize_level(level)
+        if level in DEBUG_STAGE_LEVELS:
+            self.bomb_count = 1
+            self.freeze_count = 1
+            self.undo_count = 3
+            self.shift_count = 1
+            self.punch_count = 1
+            self.plant_count = 1
+
+    def _force_debug_result(self, winner: int) -> None:
+        if self.pause_menu_open:
+            self._close_pause_menu()
+        self.game_over = True
+        self.winner = winner
+        self.game_state = GameState.GAME_OVER
+        self.active_skill = None
+        self.win_cells = []
+        self.is_win_sound_played = True
+        self.is_lose_sound_played = True
+
+    def _handle_debug_action(self, action: str | None) -> None:
+        if action is None:
+            return
+        if action == "close":
+            self.debug_panel = None
+        elif action == "start":
+            level = self.debug_panel.selected_level
+            self.debug_panel = None
+            self._close_pause_menu()
+            self._start_debug_level(level)
+        elif action == "win":
+            self.debug_panel = None
+            self._force_debug_result(BLACK_PLAYER)
+        elif action == "loss":
+            self.debug_panel = None
+            self._force_debug_result(WHITE_PLAYER)
+        elif action == "disable":
+            self.debug_panel = None
+            self.debug_mode = False
+            self.renderer.debug_mode = False
+            self._close_pause_menu()
+            if hasattr(self, "debug_previous_skin"):
+                self.renderer.select(self.debug_previous_skin)
+                del self.debug_previous_skin
+            self.game_state = GameState.MAIN_MENU
+            self.game_mode = None
+            if not self.renderer.old:
+                ev_ui = getattr(self.renderer, "event_ui", None)
+                if ev_ui is not None and hasattr(ev_ui, "reset_menu_intro"):
+                    ev_ui.reset_menu_intro()
 
     def _check_blitz_timeout(self) -> bool:
         if self.game_mode == 'blitz' and self.game_state == GameState.PLAYER_TURN and not self.game_over:
@@ -149,12 +287,19 @@ class GameApplication:
         for event in self.renderer.events():
             if event.type == pygame.QUIT:
                 self.running = False
+            elif self.debug_panel is not None:
+                self._handle_debug_action(self.debug_panel.event(event))
             elif event.type == pygame.KEYDOWN:
                 self._handle_keydown(event)
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 self._handle_mouse_click(event.pos)
 
     def _handle_keydown(self, event) -> None:
+        if event.key == pygame.K_F7 and self.debug_mode and self.game_mode != "net":
+            if not self.pause_menu_open:
+                self._open_pause_menu()
+            self.debug_panel = DebugPanel(self.current_level)
+            return
         if event.key == pygame.K_ESCAPE:
             if self.pause_menu_open:
                 self._close_pause_menu()
@@ -180,6 +325,11 @@ class GameApplication:
         if self.game_mode == 'blitz':
             self.blitz_turn_start = pygame.time.get_ticks()
             self.blitz_remaining_ms = BLITZ_TIME_LIMIT
+        if self.debug_mode and self.current_level in DEBUG_TEST_SEQUENCE:
+            index = DEBUG_TEST_SEQUENCE.index(self.current_level)
+            next_level = DEBUG_TEST_SEQUENCE[(index + 1) % len(DEBUG_TEST_SEQUENCE)]
+            self._start_debug_level(next_level)
+            return
         if self.current_level == LevelType.LEVEL_1_CHONGYUE:
             # 进入第二关：移位不继承，解锁破阵
             self.current_level = LevelType.LEVEL_2_NIAN
@@ -336,6 +486,13 @@ class GameApplication:
             self.shift_count = 0
             self.punch_count = 1
             self.plant_count = 1
+        elif self.current_level in DEBUG_STAGE_LEVELS:
+            self.bomb_count = 1
+            self.freeze_count = 1
+            self.undo_count = 3
+            self.shift_count = 1
+            self.punch_count = 1
+            self.plant_count = 1
         self.game_state = GameState.PLAYER_TURN
         self.current_player = BLACK_PLAYER
         self.game_over = False
@@ -412,6 +569,10 @@ class GameApplication:
             constants.IS_HOST = True
             self.game_state = GameState.MAIN_MENU
             self.game_mode = None
+            if not self.renderer.old:
+                ev_ui = getattr(self.renderer, "event_ui", None)
+                if ev_ui is not None and hasattr(ev_ui, "reset_menu_intro"):
+                    ev_ui.reset_menu_intro()
         elif action == "exit":
             self.pause_menu_open = False
             self.running = False
@@ -1301,6 +1462,8 @@ class GameApplication:
 
         if self.pause_menu_open:
             self.renderer.draw_pause_menu(self.music_volume, self.sound_effect_volume)
+        if self.debug_panel is not None:
+            self.debug_panel.draw(self.renderer.ui)
 
         # 刷新屏幕
         self.renderer.present()
@@ -1458,17 +1621,11 @@ class GameApplication:
         self.sound_effect_volume = self.settings.effects
         self._apply_audio_levels()
 
-        # 背景音乐使用独立通道，默认增益统一在 constants.py 配置。
-        try:
-            pygame.mixer.music.load(os.path.join(SOUND_DIR, "bgm.mp3"))
-            pygame.mixer.music.set_volume(self.music_volume * self.settings.master)
-            pygame.mixer.music.play(-1)
-        except (pygame.error, FileNotFoundError):
-            print("[音频] BGM 加载失败，将静默运行")
-
         # 4. 游戏状态变量
         self.game_state = GameState.MAIN_MENU     # 状态机（启动时显示主菜单）
         self.game_mode = None                      # 'normal', 'blitz', 'pvp'
+        self.debug_mode = False
+        self.debug_panel = None
         self.current_player = BLACK_PLAYER        # 黑方先行（玩家）
     #不用GameState的GameOver而是创建一个独立的game_over，疑似冗余
         self.game_over = False
@@ -1505,6 +1662,7 @@ class GameApplication:
         self.blitz_remaining_ms = BLITZ_TIME_LIMIT
         self.pause_menu_open = False
         self.pause_started_at = 0
+        self._set_music(self.renderer.menu_music_path or self._game_music_path())
 
     #为什么主函数要自己写初始化状态而不是用该函数直接初始化？
 

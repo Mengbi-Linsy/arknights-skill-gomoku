@@ -66,6 +66,13 @@ class LevelType(Enum):
     LEVEL_4_SHU = 4       # 第四关 - 黍
     LEVEL_5_WANG = 5      # 第五关 - 望
     LEVEL_0_Doctor = 6
+    LEVEL_TEST = 7
+    LEVEL_6_JIE = 8
+    LEVEL_7_YI = 9
+    LEVEL_8_JI = 10
+    LEVEL_9_JUN = 11
+    LEVEL_10_LING = 12
+    LEVEL_11_YU = 13
 
 class GameMode(Enum):
     """游戏模式枚举"""

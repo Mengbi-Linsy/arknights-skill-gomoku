@@ -1,0 +1,93 @@
+{
+  "hashes": {
+    "board.py": "f0ecd350d384f5d2a6dc7290ca34a7921a390c2789c29f1ccd000a031efa2076",
+    "ai.py": "ab21920ea3856f3e334dcc7ca49a5a740c855c3b3ae068e1c775c6180865267a",
+    "network.py": "673625114f1ad1b54bebf25033835107183ea0da280808177acc9a416e1eda10",
+    "constants.py": "4ba7d6ee1f3b2b7204648b5d51bf4e17037482c9a8323757f594f8dd915fc61b",
+    "app.py": "2c7c082a7d2b20f1cf57339f9f974013440d54efa225d02ac25eb92c43cfd73e",
+    "renderer.py": "d9e74eaffc64ccd98462d6af5d07484a022f10f37fa67ebb77b3af794132b53b",
+    "main.py": "96d35430eb2838588010a06510a2ef64a1d96f8f5570b78eb13ae39ab5af0bfb"
+  },
+  "moves": [
+    [
+      7,
+      3
+    ],
+    [
+      8,
+      3
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      7,
+      5
+    ],
+    [
+      8,
+      5
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      7,
+      7
+    ]
+  ],
+  "pvp": {
+    "winner": 1,
+    "steps": 9,
+    "state": "GAME_OVER",
+    "cells": [
+      [
+        7,
+        7
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        7,
+        3
+      ]
+    ]
+  },
+  "ai": {
+    "black": 1,
+    "last": [
+      6,
+      6
+    ],
+    "state": "PLAYER_TURN"
+  },
+  "missing_sounds": [
+    "undo",
+    "win"
+  ],
+  "missing_images": []
+}

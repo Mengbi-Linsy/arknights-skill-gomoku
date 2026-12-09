@@ -32,6 +32,7 @@ class GameView:
         self._renderers = {ORIGINAL_SKIN: self.legacy}
         self.skin = ORIGINAL_SKIN
         self.mode = None
+        self._debug_mode = False
         self._on_board = False
         self.fallback_undo = None
         self._effect_volume = SOUND_EFFECT_VOLUME
@@ -68,9 +69,28 @@ class GameView:
                 del self.themes[key]
         self.skin = key if key in self._renderers else ORIGINAL_SKIN
         view = self._renderers[self.skin]
+        view.debug_mode = self._debug_mode
         if not self.old:
             view.mode = self.mode
         return self.skin
+
+    @property
+    def menu_music_path(self):
+        return self.themes[self.skin].menu_music
+
+    @property
+    def has_character_theme(self):
+        return self.themes[self.skin].event_ui
+
+    @property
+    def debug_mode(self):
+        return self._debug_mode
+
+    @debug_mode.setter
+    def debug_mode(self, enabled):
+        self._debug_mode = bool(enabled)
+        for view in getattr(self, "_renderers", {}).values():
+            view.debug_mode = self._debug_mode
 
     def cycle(self, direction):
         keys = list(self.themes)
@@ -84,6 +104,12 @@ class GameView:
 
     def settings_hit(self, pos):
         return (ORIGINAL_SETTINGS if self.old else self._renderers[self.skin].settings_rect).collidepoint(pos)
+
+    def exit_hit(self, pos):
+        if self.old:
+            return False
+        rect = getattr(self._renderers[self.skin], "exit_rect", None)
+        return rect is not None and rect.collidepoint(pos)
 
     def pause_hit(self, pos):
         return not self.old and self._renderers[self.skin].pause_rect.collidepoint(pos)
@@ -207,14 +233,23 @@ class GameView:
 
     def _draw_peer_address(self, ui, prompt, value, field, host, connect):
         ui.panel(pygame.Rect(363, 203, 554, 306))
-        ui.text("网络对战", (399, 228), 36, role="event_title" if ui.event_style else "display",
-                bold=not ui.event_style)
+        if ui.event_style and hasattr(ui.event_style, "chromatic_text"):
+            ui.event_style.chromatic_text("网络对战", (399, 228), 36, role="event_title", bold=True, offset=1)
+        else:
+            ui.text("网络对战", (399, 228), 36, role="event_title" if ui.event_style else "display",
+                    bold=not ui.event_style)
         ui.text(prompt, (399, 284), 19, "muted")
         ui.text("留空时创建主机", (399, 380), 17, "muted")
         ui.button(host, "创建主机")
         ui.button(connect, "连接", primary=True)
         if ui.event_style:
-            self.window.fill(ui.c("ink"), field)
+            if ui.theme.ui_style == "dreamcore":
+                pygame.draw.rect(self.window, (255, 248, 251), field, border_radius=6)
+                pygame.draw.rect(self.window, (214, 164, 186), field, width=2, border_radius=6)
+                pygame.draw.rect(self.window, (108, 164, 152),
+                                 pygame.Rect(field.left + 2, field.top + 6, 4, field.height - 12), border_radius=2)
+            else:
+                self.window.fill(ui.c("ink"), field)
         else:
             ui.panel(field, "raised")
         if value:

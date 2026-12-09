@@ -22,6 +22,9 @@ MENU_SCENE = pygame.Rect(421, 52, 804, 616)
 
 
 class JieyuanUI:
+    settings_rect = SETTINGS_RECT
+    pause_rect = PAUSE_RECT
+
     def __init__(self, ui, art):
         self.ui = ui
         self.screen = ui.screen
@@ -152,8 +155,10 @@ class JieyuanUI:
 
     def _compact_action(self, rect, label, *, active, size):
         frame = "frame_selected" if active else "frame_normal"
-        if rect.width <= rect.height + 6:
-            self.image(frame, rect)
+        if len(label.strip()) == 1 or rect.width <= rect.height + 6:
+            box = pygame.Rect(0, 0, min(rect.width, rect.height), min(rect.width, rect.height))
+            box.center = rect.center
+            self.image(frame, box)
             self.ui.text(label, rect.center, size or TYPE["note"], anchor="center", bold=True)
         else:
             indicator = pygame.Rect(rect.left, rect.top, rect.height, rect.height)

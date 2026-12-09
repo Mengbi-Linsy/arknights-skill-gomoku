@@ -1,0 +1,241 @@
+{
+  "name": "界园梦核",
+  "caption": "粉青幻境",
+  "event_ui": true,
+  "ui_style": "dreamcore",
+  "menu_music": "jieyuan_main.mp3",
+  "order": 50,
+  "motif": "dreamcore",
+  "characters": {
+    "LEVEL_1_CHONGYUE": {
+      "name": "重岳",
+      "portrait": "chongyue.png",
+      "large": "chongyue_background.png",
+      "scene": "bg_chongyue.png",
+      "crop": [
+        0.54,
+        0.43
+      ]
+    },
+    "LEVEL_2_NIAN": {
+      "name": "年",
+      "portrait": "nian.png",
+      "large": "nian_background.png",
+      "scene": "bg_nian.png",
+      "crop": [
+        0.47,
+        0.48
+      ]
+    },
+    "LEVEL_3_DUSK": {
+      "name": "夕",
+      "portrait": "dusk.png",
+      "large": "xi_background.png",
+      "scene": "bg_dusk.png",
+      "crop": [
+        0.48,
+        0.47
+      ]
+    },
+    "LEVEL_4_SHU": {
+      "name": "黍",
+      "portrait": "shu.png",
+      "large": "shu_background.png",
+      "scene": "bg_shu.png",
+      "crop": [
+        0.51,
+        0.43
+      ]
+    },
+    "LEVEL_5_WANG": {
+      "name": "望",
+      "portrait": "wang.png",
+      "large": "wang_background.png",
+      "scene": "bg_wang.png",
+      "crop": [
+        0.6,
+        0.47
+      ]
+    },
+    "LEVEL_0_Doctor": {
+      "name": "博士 · 隐藏关",
+      "scene": "背景.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_TEST": {
+      "name": "通用测试关",
+      "scene": "bg_fight.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_6_JIE": {
+      "name": "颉",
+      "portrait": "jie.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_7_YI": {
+      "name": "易",
+      "portrait": "yi.png",
+      "crop": [
+        0.5,
+        0.52
+      ]
+    },
+    "LEVEL_8_JI": {
+      "name": "绩",
+      "portrait": "ji.png",
+      "crop": [
+        0.52,
+        0.51
+      ]
+    },
+    "LEVEL_9_JUN": {
+      "name": "均",
+      "portrait": "jun.png",
+      "crop": [
+        0.5,
+        0.6
+      ]
+    },
+    "LEVEL_10_LING": {
+      "name": "令",
+      "portrait": "ling.png",
+      "large": "ling_background.png",
+      "crop": [
+        0.52,
+        0.52
+      ]
+    },
+    "LEVEL_11_YU": {
+      "name": "余",
+      "portrait": "yu.png",
+      "large": "yu_background.png",
+      "crop": [
+        0.52,
+        0.52
+      ]
+    }
+  },
+  "colors": {
+    "background": "#f6dce8",
+    "ink": "#38182a",
+    "panel": "#fff5f9",
+    "raised": "#fce7f0",
+    "hover": "#f9d6e6",
+    "line": "#d6a4ba",
+    "trim": "#6ca498",
+    "pink": "#d65a8c",
+    "pink_soft": "#f4c8da",
+    "pink_deep": "#b22858",
+    "accent": "#b22858",
+    "text": "#38182a",
+    "muted": "#6e465c",
+    "on_accent": "#fff8fb",
+    "board": "#fcedf3",
+    "grid": "#664a58",
+    "danger": "#c83254",
+    "ice": "#6ebac2",
+    "growth": "#5a9a76",
+    "black_light": "#688e8a",
+    "black_dark": "#162226",
+    "white_light": "#fffcfd",
+    "white_dark": "#dabecb"
+  },
+  "fonts": {
+    "event_title": {
+      "file": "fonts/MaShanZheng-Regular.ttf",
+      "families": "Microsoft YaHei UI",
+      "scale": 1.0
+    },
+    "boss_name": {
+      "file": "fonts/LongCang-Regular.ttf",
+      "families": "Microsoft YaHei UI",
+      "scale": 1.0
+    },
+    "seal": {
+      "file": "fonts/FZ_XiaoZhuan.ttf",
+      "families": "SimSun,Microsoft YaHei UI",
+      "scale": 1.0
+    },
+    "display": {
+      "file": "fonts/Huiwenmincho-improved.ttf",
+      "families": "SimSun,Microsoft YaHei UI",
+      "scale": 1.0
+    },
+    "body": {
+      "file": "fonts/LXGWWenKai-Medium.ttf",
+      "families": "Microsoft YaHei UI",
+      "scale": 1.0
+    },
+    "number": {
+      "file": "fonts/Huiwenmincho-improved.ttf",
+      "families": "Bahnschrift,Consolas",
+      "scale": 1.0
+    }
+  },
+  "art": {
+    "menu": "ui/garden_map.jpg",
+    "match": "ui/match_sky.png",
+    "zone_backdrop": "ui/garden_map.jpg",
+    "board_surface": "generated/board_surface.png",
+    "panel_veil": "generated/panel_veil.png",
+    "horiz_plate": "generated/horiz_talisman_plate.png",
+    "modal_frame": "generated/garden_modal_frame.png",
+    "dream_gradient": "ui/dream_gradient.png",
+    "pink_flow": "ui/pink_flow.png",
+    "quatrefoil": "ui/quatrefoil_lattice.png",
+    "lotus_pod": "ui/lotus_pod.png",
+    "lotus_petal_wide": "ui/lotus_petal_wide.png",
+    "lotus_petal_cup": "ui/lotus_petal_cup.png",
+    "lotus_petal_side": "ui/lotus_petal_side.png",
+    "lotus_petal_front": "ui/lotus_petal_front.png",
+    "entry_lutos_line": "ui/entry_lutos_line.png",
+    "title_petal_back": "ui/title_petal_back.png",
+    "title_petal_front": "ui/title_petal_front.png",
+    "title_eye": "ui/title_eye.png",
+    "drum_face": "ui/drum_face.png",
+    "wrath_bkg": "ui/wrath_bkg.png",
+    "leave_notify_bg": "ui/leave_notify_bg.png",
+    "img_confirm_bg": "ui/img_confirm_bg.png",
+    "common_toast_bg": "ui/common_toast_bg.png",
+    "btn_close": "ui/btn_close.png",
+    "cloud_left": "ui/cloud_left.png",
+    "cloud_right": "ui/cloud_right.png",
+    "nice_cloud_left": "ui/nice_cloud_left.png",
+    "nice_cloud_right": "ui/nice_cloud_right.png",
+    "mtn_pink": "ui/mtn_pink.png",
+    "mtn_jade": "ui/mtn_jade.png",
+    "mtn_ridge": "ui/mtn_ridge.png",
+    "emblem_chongyue": "generated/emblem_chongyue.png",
+    "emblem_nian": "generated/emblem_nian.png",
+    "emblem_dusk": "generated/emblem_dusk.png",
+    "emblem_shu": "generated/emblem_shu.png",
+    "emblem_wang": "generated/emblem_wang.png",
+    "emblem_ling": "generated/emblem_ling.png",
+    "emblem_yu": "generated/emblem_yu.png",
+    "emblem_yi": "generated/emblem_yi.png",
+    "emblem_jie": "generated/emblem_jie.png",
+    "emblem_ji": "generated/emblem_ji.png",
+    "emblem_jun": "generated/emblem_jun.png",
+    "paper_button": "ui/paper_button.png",
+    "selection_light": "ui/selection_light.png",
+    "grain": "ui/grain.png",
+    "tip_background": "ui/tip_background.png",
+    "night_paper": "ui/night_paper.png",
+    "corner_fan": "ui/corner_fan.png",
+    "portrait_ring": "ui/portrait_halo.png",
+    "close": "ui/close.png",
+    "confirm": "ui/confirm.png",
+    "frame_normal": "ui/frame_normal.png",
+    "frame_selected": "ui/frame_selected.png",
+    "mist_cloud": "ui/mist_cloud.png"
+  }
+}

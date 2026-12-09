@@ -1,0 +1,839 @@
+{
+  "skin_id": "dreamcore_jieyuan",
+  "skin_name": "界园梦核",
+  "caption": "粉青幻境",
+  "revision": "v2-pink-dominant-rebuild",
+  "total_files": 65,
+  "assets": [
+    {
+      "path": "assets/skins/dreamcore_jieyuan/fonts/FZ_XiaoZhuan.ttf",
+      "bytes": 5286144,
+      "sha256": "9f917f3b6f52bb8218653c6ac903850ab37e305611b37952132a91f53c7ce628",
+      "source": "Local non-commercial study (方正小篆体, user-selected F1)",
+      "purpose": "'岁'/'陵' ancient medallions, character single-char chops, '已验票' stamp"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/fonts/Huiwenmincho-improved.ttf",
+      "bytes": 24866404,
+      "sha256": "90bb5b835fd5841a46fa8fca4fe1c82aeb4b9c02be15eadc3effc60dad4fef58",
+      "source": "CC0-1.0 (汇文明朝体)",
+      "purpose": "Shrine nameplates, ticket typography, level ordinals, modal headers"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/fonts/LongCang-Regular.ttf",
+      "bytes": 5162508,
+      "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+      "source": "SIL OFL 1.1 (Google Fonts)",
+      "purpose": "Unified Sui Boss calligraphy names & classical poetry lines"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/fonts/LXGWWenKai-Medium.ttf",
+      "bytes": 25800076,
+      "sha256": "f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a",
+      "source": "SIL OFL 1.1 (霞鹜文楷)",
+      "purpose": "Legible body copy & UI annotations"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/fonts/MaShanZheng-Regular.ttf",
+      "bytes": 5857936,
+      "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "source": "SIL OFL 1.1 (Google Fonts)",
+      "purpose": "Hero title '岁影弈', skill names, turn ribbon"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/board_surface.png",
+      "bytes": 705062,
+      "sha256": "af6f749f8d1a6a8b7d4157ebc56e8dc65f1d865db6fa5c2b66bd0f88b57e2dde",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "transparent": false,
+      "source": "Built-in image-generator (Board Texture Artist) -> harmonized to bright sakura-porcelain tone",
+      "purpose": "Soft Xuan-porcelain texture for centered 15x15 Gomoku board",
+      "prompt": "Seamless bright sakura-porcelain and faint mist-celadon fine Xuan paper ceramic board texture, ultra-low contrast center suitable for Go grid lines and black/white stones, zero text"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_chongyue.png",
+      "bytes": 17184,
+      "sha256": "85e9c03fa4eed6b0c607d9eb6ba78cf3f194a3c9be1dca7ce6f2b021c402383e",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Procedural 6x-SSAA (384->128) painterly brushwork",
+      "purpose": "重岳 (朔) — 6x-SSAA painterly gnarled dark-umber branch with crimson plum blossoms",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_dusk.png",
+      "bytes": 27604,
+      "sha256": "18aa333900144575278122172c91e9f5a75a046934f34642003179843b160fb0",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Hybrid official painted mountain/pine/cloud + 6x-SSAA wash",
+      "purpose": "夕 — 6x-SSAA round silk-fan ink mountain & pine vignette using official mountain_c.png, desc_tree1.png, cloud_left.png",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_ji.png",
+      "bytes": 16228,
+      "sha256": "6e023a2beaed4065602c32a6cea622370c7bc86831dc2ad2421919afc93c3fac",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Procedural 6x-SSAA (384->128) painterly brushwork",
+      "purpose": "绩 — 6x-SSAA antique rosewood-gold weaving shuttle & interwoven golden silk threads",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_jie.png",
+      "bytes": 16427,
+      "sha256": "920a278b19861c1d33ad195347248b035709d4ddabcab622e30e006e07b9b854",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Procedural 6x-SSAA (384->128) painterly brushwork",
+      "purpose": "颉 — 6x-SSAA classical parchment scroll & bound bamboo slips with vermilion chop",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_jun.png",
+      "bytes": 21517,
+      "sha256": "9124f2da85f5f6077379829b40c5019066688572043cf36c5f4a92ed5fc2a082",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Hybrid official cloud_left.png + 6x-SSAA painterly brushwork",
+      "purpose": "均 — 6x-SSAA violet-silver celestial balance scale & official cloud_left.png",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_ling.png",
+      "bytes": 21729,
+      "sha256": "1a1375702f89c842402f1a0bfdcd1b66515f3c550b4c2b287fa7b012bf7bd511",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Hybrid official cloud_left.png + 6x-SSAA painterly brushwork",
+      "purpose": "令 — 6x-SSAA crescent moon, celadon folding fan, jade wine goblet & official cloud_left.png",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_nian.png",
+      "bytes": 16216,
+      "sha256": "3816d2edfbd3dce8dde38941c8179fe1255566f13e774405df292770237be3d2",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Hybrid official cloud_right.png + 6x-SSAA painterly brushwork",
+      "purpose": "年 — 6x-SSAA painterly molten vermilion-gold furnace flame over official cloud_right.png swirl",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_shu.png",
+      "bytes": 19306,
+      "sha256": "7cf993a472b691bb467cb26391ceb04c320eae93b3ad7bfa79857aa5ac7bc367",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Procedural 6x-SSAA (384->128) painterly brushwork",
+      "purpose": "黍 — 6x-SSAA painterly golden drooping rice ears & emerald irrigation waves",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_wang.png",
+      "bytes": 19371,
+      "sha256": "7a14ef39cf33820355606f908f191848113931de2adc8904e1b9a8c06d12414e",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Procedural 6x-SSAA (384->128) 3D ceramic shading",
+      "purpose": "望 — 6x-SSAA 3D ray-shaded obsidian & pearl Go stones over feathered sumi Weiqi grid",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_yi.png",
+      "bytes": 18399,
+      "sha256": "65057db9bbc2cde4e8447692cba93f2566ee2f47fdc9f73b3e90e9dd5bc927f7",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Hybrid official lotus parts + cloud_right.png + 6x-SSAA arch",
+      "purpose": "易 — 6x-SSAA Jieyuan pink-celadon moon-gate arch framing official 5-piece lotus & cloud_right.png",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/emblem_yu.png",
+      "bytes": 16544,
+      "sha256": "5307879b2129234be7a9de57736dc3af0aa933c026641fd9cbec5b9eca742ac8",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Procedural 6x-SSAA (384->128) painterly brushwork",
+      "purpose": "余 — 6x-SSAA warm glowing red paper lantern, curling vermilion flame & steaming celadon bowl",
+      "prompt": null
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/garden_modal_frame.png",
+      "bytes": 735880,
+      "sha256": "f979c96c5104cdc67d057f1fa5bc4b86fa2691f9b7001269922d874056746af5",
+      "size": [
+        1120,
+        691
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Built-in image-generator (Modal Frame Artist) -> flood-fill + interior-pocket alpha extraction",
+      "purpose": "P5 carved sakura-porcelain cloud modal window for Settings, Pause, Network, and Result dialogs",
+      "prompt": "Game UI rectangular modal window frame in Chinese dreamcore Sui Jieyuan style, clean luminous blush-ivory porcelain interior framed by soft curved sakura-pink filigree borders and wispy celadon cloud corner ornaments, solid flat black background outside frame, zero text"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/horiz_talisman_plate.png",
+      "bytes": 670651,
+      "sha256": "ec90936ea7ada10612112551deaf30484bb09f4612886e3f4c04c4c52f3886e0",
+      "size": [
+        1234,
+        378
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Built-in image-generator (UI Plaque Artist) -> flood-fill alpha extraction",
+      "purpose": "Horizontal carved sakura-porcelain & celadon cloud plaque (skill plaques, top controls, modal actions, skin selectors)",
+      "prompt": "Game UI horizontal carved plaque button plate in Chinese dreamcore Sui Jieyuan style, luminous pale sakura-blush porcelain center with sculpted misty celadon cloud-scroll endcaps and thin rose-gold filigree rim, clean centered silhouette on solid flat black background, zero text"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/menu_hero.png",
+      "bytes": 1666394,
+      "sha256": "9f223820bc5e314908d9827f1159e898d8c871b1fa955a4269d8f34fce29edd4",
+      "size": [
+        1376,
+        768
+      ],
+      "mode": "RGB",
+      "transparent": false,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/generated/panel_veil.png",
+      "bytes": 1268692,
+      "sha256": "ea5118d23e8e5db597630f962ee78bfd9f5e9bfe983fbdaa70f8785d92d3feba",
+      "size": [
+        1376,
+        768
+      ],
+      "mode": "RGB",
+      "transparent": false,
+      "source": "Built-in image-generator (Panel Veil Artist)",
+      "purpose": "Compatibility backing asset retained for DREAMCORE_ART contract",
+      "prompt": "Dreamcore Chinese garden soft silk atmospheric veil texture"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/banner_ribbon.png",
+      "bytes": 144906,
+      "sha256": "e0d5c40e3a8d035b0e447196602c1f89bd5085918732ad698b390c7c550492f3",
+      "size": [
+        588,
+        144
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/btn_close.png",
+      "bytes": 2205,
+      "sha256": "31bd1f7304c95775128c1678d30f2f61900198d18f1647fb6edba6b4c3f6b3ed",
+      "size": [
+        44,
+        48
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official crisp close glyph icon (rglktp_rogue_5add/btn_close.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/close.png",
+      "bytes": 2205,
+      "sha256": "31bd1f7304c95775128c1678d30f2f61900198d18f1647fb6edba6b4c3f6b3ed",
+      "size": [
+        44,
+        48
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/cloud_left.png",
+      "bytes": 32800,
+      "sha256": "d27a7ac42ec4cc8bd14928ab78b428da806827668d385f95909e10935c845054",
+      "size": [
+        299,
+        145
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official drifting cloud left (rglktp_rogue_5add/cloud_left.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/cloud_right.png",
+      "bytes": 29867,
+      "sha256": "d7a2eb7c1bd3b33ea660978964ef65ab5f710492b2561426024960f32351c7e9",
+      "size": [
+        300,
+        150
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official drifting cloud right (rglktp_rogue_5add/cloud_right.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/common_toast_bg.png",
+      "bytes": 109466,
+      "sha256": "96593ba68e3f071dd2ad027fdbd8a08cca96d18c70416291d1d3570bb2cfc20b",
+      "size": [
+        379,
+        181
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official translucent Xuan-paper slip texture (rglktp_rogue_5/common_toast_bg.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/confirm.png",
+      "bytes": 813,
+      "sha256": "77007fa50647f05a91f32212bddf593deb14f8501386edab0782562d0e3a8d05",
+      "size": [
+        33,
+        33
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/corner_fan.png",
+      "bytes": 9262,
+      "sha256": "1f62a3b35f9c26d54060f3fdd21479822ebdec09721ad1af00bcaa2aabd8a10b",
+      "size": [
+        108,
+        108
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/dream_eye.png",
+      "bytes": 12413,
+      "sha256": "82cf8e76af8255a5f72b156e923967b0b58c1a9e53c8be49082a12918d1292aa",
+      "size": [
+        100,
+        101
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/dream_gradient.png",
+      "bytes": 42402,
+      "sha256": "edf9c5bd7acf46cc472357a1fa52d1de7ffa3c90a17105aefcea3c7ef9197b27",
+      "size": [
+        512,
+        286
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Jieyuan sakura-celadon dream sky gradient (rglktp_rogue_5add/rlg5_copper_exchange_bg.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/drum_face.png",
+      "bytes": 47983,
+      "sha256": "aada2c3ce068dec1cf130b38b544831ccca4874d6b290622eb1370b67decd3e2",
+      "size": [
+        183,
+        184
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official sculpted porcelain circular medallion disc (rglktp_rogue_5add/drum_face.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/entry_lutos_line.png",
+      "bytes": 10804,
+      "sha256": "40020cf6d524ec25ee6735756d1330cfed55b23648508e48d11b24a1b42bb37c",
+      "size": [
+        108,
+        253
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official curved lotus stem (rglktp_rogue_5add/entry_lutos_line.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/frame_normal.png",
+      "bytes": 19331,
+      "sha256": "d8a7f6ce60acc89a3d3ff2805ae19de9ee5b269e992684c40c4d9bbb2b254a1b",
+      "size": [
+        157,
+        157
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/frame_selected.png",
+      "bytes": 25875,
+      "sha256": "18f6b6a2660dfd176a1e62c83ea0c8556b3765ed0c1fdf35ea0fd23ba288d6da",
+      "size": [
+        158,
+        158
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/garden_map.jpg",
+      "bytes": 626695,
+      "sha256": "5a91b8a32505dc8f784c5cde690f1752c78e0e81074575549be7f529f032e1ee",
+      "size": [
+        1920,
+        1080
+      ],
+      "mode": "RGB",
+      "transparent": false,
+      "source": "Official Jieyuan panoramic garden map (E:\\UI素材\\界园\\6f922f7314ec304904dc000fa888fa831792593725.jpg)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/grain.png",
+      "bytes": 21514,
+      "sha256": "6e6372454fa03466779d06fd010dbd21c45af9b8749fb3d400c4099663b36126",
+      "size": [
+        127,
+        127
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/halftone.png",
+      "bytes": 34543,
+      "sha256": "5f91d081230dc289125f6a456068264e643a0760dc8d768f4f3a90d631a7cff9",
+      "size": [
+        186,
+        203
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/img_confirm_bg.png",
+      "bytes": 51933,
+      "sha256": "3ca4a3d2190ff13ae0118f78137d78aa19a6c3bb321cbae43490faedeadf5ab4",
+      "size": [
+        677,
+        71
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official delicate divider & highlight band (rglktp_rogue_5/img_confirm_bg.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/leave_notify_bg.png",
+      "bytes": 103665,
+      "sha256": "e553cd3500b9524d8473b347caf415fc016e315377e46258918ce64ad74f07ab",
+      "size": [
+        494,
+        117
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official painterly pink-mint turn & notification ribbon (rglktp_rogue_5add/leave_notify_bg.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/lotus_petal_cup.png",
+      "bytes": 4017,
+      "sha256": "8de367b73e8f9e8500ebc3828c95451d7a6eb5a744ff319a5349460b5470413b",
+      "size": [
+        54,
+        44
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Extracted connected component 3/5 from official rl5_topic_entry_lutos.png",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/lotus_petal_front.png",
+      "bytes": 5374,
+      "sha256": "c91a3a83261c50319ce3d75155be559bd234e7fae27ee0bae9e919570aae2282",
+      "size": [
+        45,
+        66
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Extracted connected component 5/5 from official rl5_topic_entry_lutos.png",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/lotus_petal_side.png",
+      "bytes": 6319,
+      "sha256": "9996c8f297a7002d41ff414c52b498d5e7f4b29eb1ac613506fd6aa0d186539a",
+      "size": [
+        70,
+        59
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Extracted connected component 4/5 from official rl5_topic_entry_lutos.png",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/lotus_petal_wide.png",
+      "bytes": 5492,
+      "sha256": "2cf510f5f2317388b378e7d19f828573dafc84addffdbd13c6501aaee52789b8",
+      "size": [
+        82,
+        40
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Extracted connected component 2/5 from official rl5_topic_entry_lutos.png",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/lotus_petals.png",
+      "bytes": 38110,
+      "sha256": "8ae0cbbabf1d78da77396fe4650a1aea642daf5dee61b9b1dfa0142014be926e",
+      "size": [
+        199,
+        117
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/lotus_pod.png",
+      "bytes": 10269,
+      "sha256": "374327fa8b9183bd1b7a19b0e8156c9fbf4e25790a813c22c2610a72bc2a9bc6",
+      "size": [
+        71,
+        70
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Extracted connected component 1/5 from official rl5_topic_entry_lutos.png",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/match_backdrop.png",
+      "bytes": 809105,
+      "sha256": "64fec6058c40fb9d853d50594250298f3c6a38dece5d6acadbb1cf777af2f06c",
+      "size": [
+        1280,
+        788
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/match_sky.png",
+      "bytes": 1406240,
+      "sha256": "20a99160f8adb4be4b5333a046bac3362470a7bb180b401748b006cbc4ed0eab",
+      "size": [
+        1706,
+        960
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Jieyuan soft atmospheric sky backdrop (rglktp_rogue_5/bg.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/mist_cloud.png",
+      "bytes": 45493,
+      "sha256": "b961878632da13cf0014881bfc8c1b9c050cd7cd47c059e27792a12055c9b18f",
+      "size": [
+        516,
+        240
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/mtn_jade.png",
+      "bytes": 164344,
+      "sha256": "fcc458eb2ba3cab764a2febc9e85bfacd7466f2dea81c6a67cbd348485a05150",
+      "size": [
+        441,
+        352
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "100% intact official blue-jade painted mountain peak with pine & stream (rglktp_rogue_5add/desc_moutain_3.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/mtn_pink.png",
+      "bytes": 168809,
+      "sha256": "b687cd79b5ced9dfc17f26080c666d0fa03f074e15310bd14b24a90c66fee7b0",
+      "size": [
+        378,
+        298
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "100% intact official sakura-pink layered mountain peak (rglktp_rogue_5add/rlg5_copper_exchange_mountain_01.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/mtn_ridge.png",
+      "bytes": 144629,
+      "sha256": "d66d85ee82ed8fe5dc0af5a94866ae14bc28f0eac5397bbc7b37a6135dbe0a15",
+      "size": [
+        673,
+        256
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "100% intact official misty celadon mountain ridge (rglktp_rogue_5add/mountain_e.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/nice_cloud_left.png",
+      "bytes": 8831,
+      "sha256": "7eca4df26015064c9c98ae93f6c6ff0d7a914311791e335d77733ee6739f695f",
+      "size": [
+        132,
+        110
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official sculpted corner cloud left (rglktp_rogue_5add/copper_back_nice_cloud_left.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/nice_cloud_right.png",
+      "bytes": 10665,
+      "sha256": "c0ea30e7b1c6e8f017861ea21021bc1122415a6b26eac33ece1c438e95abf6a0",
+      "size": [
+        134,
+        118
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official sculpted corner cloud right (rglktp_rogue_5add/copper_back_nice_cloud_right.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/night_paper.png",
+      "bytes": 529076,
+      "sha256": "625f805be694edc1d8a0de32e4443fd9529eb583080eb0893240e7bd569bfc45",
+      "size": [
+        960,
+        504
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/paper_button.png",
+      "bytes": 13685,
+      "sha256": "e55ab86b0ce6edb661b6943c2f951aa63aa1fe041644fbd6fbba6c312227d1d6",
+      "size": [
+        215,
+        47
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/pink_flow.png",
+      "bytes": 1550935,
+      "sha256": "479ac4b978d03b1a23b8da34b09ffe449429329e732e2f3a850f28fbf38ce00f",
+      "size": [
+        1920,
+        477
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/portrait_halo.png",
+      "bytes": 93236,
+      "sha256": "724cd44062c6144d689cc578029069147378449756177e3bccac6868208358d8",
+      "size": [
+        342,
+        342
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/quatrefoil_lattice.png",
+      "bytes": 13522,
+      "sha256": "66834d8e89191b0530747fc2f6150ac7c69b2ba6d1a5c33f66d86ac019df1887",
+      "size": [
+        292,
+        292
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Jieyuan quatrefoil paper texture watermark (rglktp_rogue_5/img_bg_texture.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/selection_light.png",
+      "bytes": 24239,
+      "sha256": "c3fba23c898709c489467b26d5bc45866dc425299ac543ca6d990ac61615bd8a",
+      "size": [
+        259,
+        74
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/tip_background.png",
+      "bytes": 3048,
+      "sha256": "cbb5c4bbcc6d18ba9a34e4d03c514ca6c93a6a43b7715d9029fcfd4c788beff4",
+      "size": [
+        400,
+        68
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official Arknights Jieyuan UI sprite retained from Phase 1 for EVENT_ART contract",
+      "purpose": "Compatibility sprite"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/title_eye.png",
+      "bytes": 12413,
+      "sha256": "82cf8e76af8255a5f72b156e923967b0b58c1a9e53c8be49082a12918d1292aa",
+      "size": [
+        100,
+        101
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official dreamcore eye motif accent (rglktp_rogue_5add/title_eye.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/title_petal_back.png",
+      "bytes": 3120,
+      "sha256": "57514e3d2cc7e36d2ec4aca6ee4e6ed10b274624b5c0c9d8671688d619d56a6e",
+      "size": [
+        41,
+        181
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official radiating star-petal back ray (rglktp_rogue_5add/title_petal_back.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/title_petal_front.png",
+      "bytes": 7970,
+      "sha256": "ed726dbce59bdaf3785be26ed503ed0b8302a2a09d7a1c09d865e7eee626b2d8",
+      "size": [
+        54,
+        147
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official radiating star-petal front ray (rglktp_rogue_5add/title_petal_front.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    },
+    {
+      "path": "assets/skins/dreamcore_jieyuan/ui/wrath_bkg.png",
+      "bytes": 3709,
+      "sha256": "6c4ef9470c9f1f5a0a010e73e869642d904d61b51fa41634d4bf5503075aca05",
+      "size": [
+        80,
+        82
+      ],
+      "mode": "RGBA",
+      "transparent": true,
+      "source": "Official filigree ring behind '岁'/'陵' medallions (rglktp_rogue_5/wrath_bkg.png)",
+      "purpose": "Official Arknights Jieyuan UI sprite / backdrop (local non-commercial study)"
+    }
+  ]
+}
